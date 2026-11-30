@@ -7274,17 +7274,23 @@ Gruppen verwalten
       }
     });
 
+    // Zeigt 8 Sekunden lang an, warum die Stimme nicht gezählt wurde
+    function showVoteProblem(message) {
+      if (voteCountdownTimer) { clearInterval(voteCountdownTimer); voteCountdownTimer = null; }
+      mUpvote.disabled = true;
+      mUpvote.innerHTML = '<span class="text-red-600">' + escapeHtml(message) + '</span>';
+      setTimeout(refreshUpvoteButtonState, 8000);
+    }
+
     mUpvote.addEventListener('click', async function() {
       if (!currentCardId) return;
 
       mUpvote.disabled = true;
-      const originalLabel = mUpvote.innerHTML;
       mUpvote.innerHTML = '<span>Einen Moment...</span>';
 
       const uid = anonUid || await anonReady;
       if (!uid) {
-        mUpvote.innerHTML = originalLabel;
-        refreshUpvoteButtonState();
+        showVoteProblem('Anmeldung fehlgeschlagen (auth). Bitte Seite neu laden.');
         return;
       }
       await cooldownReady;
@@ -7305,19 +7311,26 @@ Gruppen verwalten
       // sobre sus límites). Si falla, seguimos solo con uid + cooldown.
       const fp = await getDeviceFingerprint();
       let fpBlocked = false;
+      let fpWaitMin = 0;
       if (fp) {
         try {
           const fpSnap = await getDoc(doc(db, 'voteFingerprints', fp));
           if (fpSnap.exists()) {
             const fpData = fpSnap.data();
             const fpLastVoteMs = fpData.lastVoteAt ? fpData.lastVoteAt.toMillis() : 0;
-            if (Date.now() - fpLastVoteMs < VOTE_COOLDOWN_MS) fpBlocked = true;
+            if (Date.now() - fpLastVoteMs < VOTE_COOLDOWN_MS) {
+              fpBlocked = true;
+              fpWaitMin = Math.min(30, Math.ceil((VOTE_COOLDOWN_MS - (Date.now() - fpLastVoteMs)) / 60000));
+            }
           }
         } catch (e) {
           console.error('Fehler beim Prüfen des Fingerprint-Cooldowns:', e);
         }
       }
-      if (fpBlocked) { refreshUpvoteButtonState(); return; }
+      if (fpBlocked) {
+        showVoteProblem('⏳ Von diesem Gerätetyp wurde gerade abgestimmt. Bitte ' + fpWaitMin + ' Min. warten.');
+        return;
+      }
 
       if (voteCountdownTimer) { clearInterval(voteCountdownTimer); voteCountdownTimer = null; }
       try {
@@ -7350,8 +7363,7 @@ Gruppen verwalten
         setTimeout(refreshUpvoteButtonState, 1200);
       } catch (err) {
         console.error('Fehler beim Abstimmen (evtl. von den Firestore-Regeln serverseitig abgelehnt):', err);
-        mUpvote.innerHTML = originalLabel;
-        refreshUpvoteButtonState();
+        showVoteProblem('Fehler beim Abstimmen: ' + ((err && err.code) || (err && err.message) || 'unbekannt'));
       }
     });
 
