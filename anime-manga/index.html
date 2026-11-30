@@ -1269,6 +1269,8 @@
       if (guest) cb.classList.add('hidden');
       else { cb.classList.remove('hidden'); cl.textContent = 'Erstellt von ' + d.creator + ' — Profil ansehen'; }
     }
+    var vb = $('modal-upvote-btn');
+    if (vb) { vb.disabled = true; vb.innerHTML = '<span>Lädt...</span>'; }
     var m = $('join-modal');
     m.classList.remove('hidden');
     m.classList.add('gv-ready');
@@ -7684,7 +7686,9 @@ Gruppen verwalten
     (async function openSharedGroupFromUrl() {
       const params = new URLSearchParams(window.location.search);
       const sharedSlug = params.get('gruppe');
-      const sharedId = params.get('grupo');
+      // Die Sofort-Anzeige ändert die Adresse bereits auf /group/join/<name>-<id> (ohne ?grupo=),
+      // deshalb muss die ID auch aus dem Pfad gelesen werden.
+      const sharedId = params.get('grupo') || window.glGidFromPath() || null;
       const sharedCreator = params.get('ersteller');
       if (!sharedSlug && !sharedId && !sharedCreator) return;
 
