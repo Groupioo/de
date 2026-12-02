@@ -4,7 +4,8 @@
 //   node build-seo.mjs --mock g.json -> usa un JSON local (para probar)
 // Genera:
 //   /<kategorie>/index.html        (copia de la app con título/canonical propios + enlaces a los grupos)
-//   /grupo/<slug>-<id>/index.html  (página ligera y limpia por grupo)
+//   /group/join/<slug>-<id>/index.html  (página ligera por grupo = URL principal que comparte la app)
+//   /grupo/<slug>-<id>/index.html        (copia antigua; su canonical apunta a /group/join/...)
 //   /index.html                    (solo reescribe el bloque entre <!--GL-SEO-START--> y <!--GL-SEO-END-->)
 //   /sitemap.xml
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -21,7 +22,8 @@ const clip = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return
 const slug = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-').replace(/-+/g, '-').slice(0, 60).replace(/-$/, '');
 const catSlug = c => c.toLowerCase().replace(/&/g, ' ').trim().replace(/\s+/g, '-'); // igual que glCatSlug en index.html
 const title = g => g.name || (g.tags ? g.tags.split(' ')[0] : (g.category || 'WhatsApp Gruppe'));
-const gPath = g => `/grupo/${slug(title(g)) || 'gruppe'}-${g.id}/`;
+const gPath = g => `/group/join/${slug(title(g)) || 'gruppe'}-${g.id}/`; // URL principal (la misma que comparte la app)
+const gPathOld = g => `/grupo/${slug(title(g)) || 'gruppe'}-${g.id}/`; // URL antigua: misma página, canonical apunta a gPath
 
 // ---------- Datos ----------
 function val(v) {
@@ -107,7 +109,11 @@ for (const c of CATEGORIES) {
 }
 
 // Gruppen
-for (const g of groups) write(gPath(g).slice(1) + 'index.html', groupPage(g, byCat(g.category || 'Allgemein').filter(x => x.id !== g.id).slice(0, 8)));
+for (const g of groups) {
+  const html = groupPage(g, byCat(g.category || 'Allgemein').filter(x => x.id !== g.id).slice(0, 8));
+  write(gPath(g).slice(1) + 'index.html', html);
+  write(gPathOld(g).slice(1) + 'index.html', html); // antigua /grupo/...: mismo HTML, canonical -> /group/join/...
+}
 
 // Sitemap (solo URLs que existen y devuelven 200)
 const urls = [[SITE + '/', today, '1.0'], ...CATEGORIES.map(c => [`${SITE}/${catSlug(c)}/`, today, '0.8']),
