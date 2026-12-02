@@ -7415,7 +7415,7 @@ Gruppen verwalten
       const NOINDEX_CATS = []; // Adult wird jetzt indexiert
       const ADULT_CATS = ['Adult']; // bekommt rating=adult (SafeSearch pro Seite) und bleibt aus der Startseiten-ItemList raus
       const glSlug = function(x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-').replace(/-+/g, '-').slice(0, 60).replace(/-$/, ''); };
-      window.glGroupUrl = function(g) { return SITE + '/grupo/' + (glSlug(g.name || (g.tags ? g.tags.split(' ')[0] : (g.category || 'gruppe'))) || 'gruppe') + '-' + g.id + '/'; };
+      window.glGroupUrl = function(g) { return SITE + '/group/join/' + (glSlug(g.name || (g.tags ? g.tags.split(' ')[0] : (g.category || 'gruppe'))) || 'gruppe') + '-' + g.id + '/'; };
       const grpTitle = function(g) { return g.name || (g.tags ? g.tags.split(' ')[0] : (g.category || 'WhatsApp Gruppe')); };
       const clip = function(s, n) { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; };
       function head(sel, create) {
