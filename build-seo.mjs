@@ -62,20 +62,56 @@ function groupPage(g, same) {
   const ttl = `${t} – WhatsApp-Gruppe (${cat}) | GruppenLink`;
   const desc = clip(`${t} – WhatsApp-Gruppe in der Kategorie ${cat}. ${g.description || g.tags || ''} Jetzt kostenlos beitreten auf GruppenLink.`, 158);
   const img = /^https?:\/\//.test(g.image || '') && g.image.length < 500 ? g.image : '';
+  const adult = ADULT.includes(cat); // Adult: Foto unscharf auf der Seite, Markenbild in der Link-Vorschau (og:image)
   const ld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebPage', '@id': url, url, name: ttl, description: desc, inLanguage: 'de', isPartOf: { '@id': SITE + '/#website' } },
     { '@type': 'BreadcrumbList', itemListElement: [['GruppenLink', SITE + '/'], [cat, `${SITE}/${catSlug(cat)}/`], [t, url]].map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x[0], item: x[1] })) } ] };
   return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(ttl)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${url}">
-${ADULT.includes(cat) ? '<meta name="rating" content="adult">' : ''}<meta property="og:type" content="website"><meta property="og:title" content="${esc(ttl)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${esc(img || SITE + '/apple-touch-icon.png')}">
+${ADULT.includes(cat) ? '<meta name="rating" content="adult">' : ''}<meta property="og:type" content="website"><meta property="og:title" content="${esc(ttl)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${esc(adult ? SITE + '/apple-touch-icon.png' : (img || SITE + '/apple-touch-icon.png'))}">
 <link rel="icon" href="/favicon-16.png"><script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
-<style>body{font-family:system-ui,sans-serif;background:#f1f5f9;color:#0f172a;margin:0}main{max-width:44rem;margin:0 auto;padding:1.5rem 1rem}.c{background:#fff;border:1px solid #e2e8f0;border-radius:1rem;padding:1.5rem}a{color:#006b53}.b{display:inline-block;background:#25d366;color:#fff!important;font-weight:700;padding:.8rem 1.4rem;border-radius:.8rem;text-decoration:none;margin:1rem 0}img{width:96px;height:96px;border-radius:1rem;object-fit:cover}ul{padding-left:1.1rem}</style></head><body><main>
+<style>body{font-family:system-ui,sans-serif;background:#f1f5f9;color:#0f172a;margin:0}main{max-width:44rem;margin:0 auto;padding:1.5rem 1rem}.c{background:#fff;border:1px solid #e2e8f0;border-radius:1rem;padding:1.5rem}a{color:#006b53}.b{display:inline-block;background:#25d366;color:#fff!important;font-weight:700;padding:.8rem 1.4rem;border-radius:.8rem;text-decoration:none;margin:1rem 0}img{width:96px;height:96px;border-radius:1rem;object-fit:cover}img.nsfw{filter:blur(18px);cursor:pointer}.hint{font-size:.75rem;color:#64748b;margin:.3rem 0 0}ul{padding-left:1.1rem}</style></head><body><main>
 <nav aria-label="Breadcrumb" style="font-size:.85rem;margin-bottom:1rem"><a href="/">GruppenLink</a> › <a href="/${catSlug(cat)}/">${esc(cat)}</a> › ${esc(t)}</nav>
-<div class="c">${img ? `<img src="${esc(img)}" alt="${esc(t)}" width="96" height="96">` : ''}<h1>${esc(t)}</h1><p><strong>Kategorie:</strong> <a href="/${catSlug(cat)}/">${esc(cat)}</a></p>
+<div class="c">${img ? (adult ? `<img class="nsfw" src="${esc(img)}" alt="${esc(t)}" width="96" height="96" loading="lazy" onclick="this.classList.remove('nsfw');this.nextElementSibling.hidden=true"><p class="hint">Unscharf (18+) – zum Anzeigen tippen</p>` : `<img src="${esc(img)}" alt="${esc(t)}" width="96" height="96">`) : ''}<h1>${esc(t)}</h1><p><strong>Kategorie:</strong> <a href="/${catSlug(cat)}/">${esc(cat)}</a></p>
 <p>${esc(g.description || '')} ${esc(g.tags || '')}</p><a class="b" href="/?grupo=${encodeURIComponent(g.id)}" rel="nofollow">Gruppe öffnen &amp; beitreten</a>
 <p style="font-size:.85rem;color:#475569">Kostenlos und ohne Anmeldung. Gruppenlinks werden von Nutzern eingereicht.</p></div>
 ${same.length ? `<h2 style="font-size:1.05rem;margin-top:2rem">Weitere ${esc(cat)}-Gruppen</h2><ul>${same.map(x => `<li><a href="${gPath(x)}">${esc(title(x))}</a></li>`).join('')}</ul>` : ''}
 <p><a href="/">← Alle WhatsApp-Gruppen auf GruppenLink</a></p></main></body></html>`;
+}
+
+
+// Página de grupo = copia de la APP con título/canonical/og propios (igual que las categorías).
+// Así /group/join/<slug>-<id>/ abre directamente la app con el modal del grupo (sin redirección),
+// y WhatsApp/Telegram/Google leen las metaetiquetas del grupo.
+function groupAppPage(g, same, tpl) {
+  const t = title(g), cat = g.category || 'Allgemein', url = SITE + gPath(g);
+  const ttl = `${t} – WhatsApp-Gruppe (${cat}) | GruppenLink`;
+  const desc = clip(`${t} – WhatsApp-Gruppe in der Kategorie ${cat}. ${g.description || g.tags || ''} Jetzt kostenlos beitreten auf GruppenLink.`, 158);
+  const adult = ADULT.includes(cat);
+  const real = /^https?:\/\//.test(g.image || '') && g.image.length < 500 ? g.image : '';
+  const icon = SITE + '/apple-touch-icon.png';
+  const img = adult || !real ? icon : real; // Adult: nunca la foto del grupo en la vista previa
+  const links = [[`/${catSlug(cat)}/`, cat + ' WhatsApp-Gruppen'], ...same.map(x => [gPath(x), title(x)])];
+  let h = inject(tpl, block(`${t} – WhatsApp-Gruppe (${cat})`, links))
+    .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(ttl)}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*(")/, (_, a, b) => a + esc(desc) + b)
+    .replace(/(<link rel="canonical" href=")[^"]*(")/, (_, a, b) => a + url + b)
+    .replace(/(<meta property="og:url" content=")[^"]*(")/, (_, a, b) => a + url + b)
+    .replace(/(<meta property="og:title" content=")[^"]*(")/, (_, a, b) => a + esc(ttl) + b)
+    .replace(/(<meta property="og:description" content=")[^"]*(")/, (_, a, b) => a + esc(desc) + b)
+    .replace(/(<meta property="og:image" content=")[^"]*(")/, (_, a, b) => a + esc(img) + b)
+    .replace(/(<meta name="twitter:title" content=")[^"]*(")/, (_, a, b) => a + esc(ttl) + b)
+    .replace(/(<meta name="twitter:description" content=")[^"]*(")/, (_, a, b) => a + esc(desc) + b)
+    .replace(/(<meta name="twitter:image" content=")[^"]*(")/, (_, a, b) => a + esc(img) + b);
+  if (img !== icon) h = h.replace(/<meta property="og:image:(width|height)" content="[^"]*">\s*/g, ''); // tamaño desconocido
+  if (adult) h = h.replace('</head>', '<meta name="rating" content="adult"></head>');
+  return h;
+}
+
+// Dirección antigua /grupo/...: página mínima que apunta a la nueva (canonical + meta refresh)
+function legacyPage(g) {
+  const url = SITE + gPath(g), t = title(g);
+  return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${esc(t)} | GruppenLink</title><link rel="canonical" href="${url}"><meta http-equiv="refresh" content="0;url=${url}"></head><body><a href="${url}">${esc(t)}</a></body></html>`;
 }
 
 // ---------- Build ----------
@@ -110,9 +146,8 @@ for (const c of CATEGORIES) {
 
 // Gruppen
 for (const g of groups) {
-  const html = groupPage(g, byCat(g.category || 'Allgemein').filter(x => x.id !== g.id).slice(0, 8));
-  write(gPath(g).slice(1) + 'index.html', html);
-  write(gPathOld(g).slice(1) + 'index.html', html); // antigua /grupo/...: mismo HTML, canonical -> /group/join/...
+  write(gPath(g).slice(1) + 'index.html', groupAppPage(g, byCat(g.category || 'Allgemein').filter(x => x.id !== g.id).slice(0, 8), tpl));
+  write(gPathOld(g).slice(1) + 'index.html', legacyPage(g)); // antigua /grupo/... -> apunta a /group/join/...
 }
 
 // Sitemap (solo URLs que existen y devuelven 200)
