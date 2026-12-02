@@ -104,6 +104,12 @@ function groupAppPage(g, same, tpl) {
     .replace(/(<meta name="twitter:description" content=")[^"]*(")/, (_, a, b) => a + esc(desc) + b)
     .replace(/(<meta name="twitter:image" content=")[^"]*(")/, (_, a, b) => a + esc(img) + b);
   if (img !== icon) h = h.replace(/<meta property="og:image:(width|height)" content="[^"]*">\s*/g, ''); // tamaño desconocido
+  // Datos estructurados (WebPage + BreadcrumbList) ya en el HTML. Mismo id que usa la app (gl-dynamic-ld):
+  // al cargar, la app reemplaza este contenido por el suyo, idéntico -> sin duplicados.
+  const ld = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'WebPage', '@id': url, url, name: ttl, description: desc, inLanguage: 'de', isPartOf: { '@id': SITE + '/#website' }, breadcrumb: { '@id': url + '#breadcrumb' } },
+    { '@id': url + '#breadcrumb', '@type': 'BreadcrumbList', itemListElement: [['GruppenLink', SITE + '/'], [cat, `${SITE}/${catSlug(cat)}/`], [t, url]].map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x[0], item: x[1] })) } ] };
+  h = h.replace('</head>', () => `<script type="application/ld+json" id="gl-dynamic-ld">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script></head>`);
   if (adult) h = h.replace('</head>', '<meta name="rating" content="adult"></head>');
   return h;
 }
