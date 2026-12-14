@@ -6772,8 +6772,6 @@ Gruppen verwalten
 
     // Überschrift (H1) passend zur gewählten Kategorie: "Deutsche <Kategorie> WhatsApp Gruppen 2026"
     function updateCategoryHeading() {
-      const intro = document.getElementById('home-intro');
-      if (intro) intro.classList.toggle('hidden', !!currentCategoryFilter);
       const el = document.getElementById('category-heading');
       if (!el) return;
       const cat = currentCategoryFilter;
