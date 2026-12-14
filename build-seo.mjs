@@ -177,6 +177,20 @@ for (const c of CATEGORIES) {
   }
 }
 
+// Rechtsseiten: /datenschutz/, /kontakt/ ... (la app abre la ventana correspondiente)
+const LEGAL = { datenschutz: 'Datenschutzerklärung', nutzungsbedingungen: 'Nutzungsbedingungen', gruppenregeln: 'Gruppenregeln', kontakt: 'Kontakt' };
+for (const [p, name] of Object.entries(LEGAL)) {
+  const url = `${SITE}/${p}/`, ttl = `${name} | GruppenLink`, desc = `${name} von GruppenLink.`;
+  write(`${p}/index.html`, tpl
+    .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(ttl)}</title>`)
+    .replace(/(<meta name="description" content=")[^"]*(")/, (_, a, b) => a + esc(desc) + b)
+    .replace(/(<link rel="canonical" href=")[^"]*(")/, (_, a, b) => a + url + b)
+    .replace(/(<meta property="og:url" content=")[^"]*(")/, (_, a, b) => a + url + b)
+    .replace(/(<meta property="og:title" content=")[^"]*(")/, (_, a, b) => a + esc(ttl) + b)
+    .replace(/(<meta property="og:description" content=")[^"]*(")/, (_, a, b) => a + esc(desc) + b));
+  pageUrls.push([url, today, '0.3']);
+}
+
 // Gruppen
 for (const g of groups) {
   write(gPath(g).slice(1) + 'index.html', groupAppPage(g, byCat(g.category || 'Allgemein').filter(x => x.id !== g.id).slice(0, 8), tpl));
@@ -187,6 +201,6 @@ for (const g of groups) {
 const urls = [[SITE + '/', today, '1.0'], ...CATEGORIES.map(c => [`${SITE}/${catSlug(c)}/`, today, '0.8']),
   ...pageUrls,
   ...groups.map(g => [SITE + gPath(g), String(g.approvedAt || g.submittedAt || today).slice(0, 10), '0.6'])];
-for (const p of ['impressum', 'datenschutz']) if (existsSync(p + '.html') || existsSync(p + '/index.html')) urls.push([`${SITE}/${p}`, today, '0.3']);
+for (const p of ['impressum']) if (existsSync(p + '.html') || existsSync(p + '/index.html')) urls.push([`${SITE}/${p}`, today, '0.3']);
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([l, d, p]) => `  <url><loc>${esc(l)}</loc><lastmod>${d}</lastmod><priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`);
 console.log(`OK: ${groups.length} grupos, ${CATEGORIES.length} categorías, ${urls.length} URLs en sitemap.xml`);
