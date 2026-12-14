@@ -316,19 +316,30 @@
     return m ? Math.max(1, parseInt(m[1], 10)) : 1;
   };
   window.glCatPagePath = function (cat, page) { return window.glCatPath(cat) + (cat && page > 1 ? '/page-' + page : ''); };
+  // Eigene Adressen der Rechtsseiten
+  window.GL_LEGAL = {
+    'datenschutz': { modal: 'privacy-modal', open: 'openPrivacyModal', close: 'closePrivacyModal', title: 'Datenschutzerklärung' },
+    'nutzungsbedingungen': { modal: 'terms-modal', open: 'openTermsModal', close: 'closeTermsModal', title: 'Nutzungsbedingungen' },
+    'gruppenregeln': { modal: 'rules-modal', open: 'openRulesModal', close: 'closeRulesModal', title: 'Gruppenregeln' },
+    'kontakt': { modal: 'contact-modal', open: 'openContactModal', close: 'closeContactModal', title: 'Kontakt' }
+  };
+  window.glLegalFromPath = function () {
+    var k = window.location.pathname.replace(/^\/|\/$/g, '').toLowerCase();
+    return Object.prototype.hasOwnProperty.call(window.GL_LEGAL, k) ? k : null;
+  };
   // Profil-URL: gruppenlink.de/<Benutzername>. glProfileFromPath() liefert den Namen aus dem Pfad (oder null).
   window.glProfileFromPath = function () {
     try {
       var m = window.location.pathname.match(/^\/([^\/]+)\/?$/);
       if (!m) return null;
       var seg = decodeURIComponent(m[1]).trim();
-      if (!seg || /^(groups?|grupo)$/i.test(seg) || window.GL_CATEGORY_SLUGS[window.glCatSlug(seg)] || /\.(html?|php|js|css|png|jpe?g|gif|svg|ico|webp|txt|xml|json|webmanifest|map)$/i.test(seg)) return null;
+      if (!seg || window.GL_LEGAL[seg.toLowerCase()] || /^(groups?|grupo)$/i.test(seg) || window.GL_CATEGORY_SLUGS[window.glCatSlug(seg)] || /\.(html?|php|js|css|png|jpe?g|gif|svg|ico|webp|txt|xml|json|webmanifest|map)$/i.test(seg)) return null;
       return seg;
     } catch (e) { return null; }
   };
   window.GL_PROFILE_PATH = window.glProfileFromPath();
   // Basispfad der Startseite (bei direkt geöffnetem Profil-Link ist das "/")
-  window.GL_BASE_PATH = (window.GL_PROFILE_PATH || window.glCategoryFromPath() || window.glChatRoomFromPath()) ? '/' : window.location.pathname;
+  window.GL_BASE_PATH = (window.GL_PROFILE_PATH || window.glCategoryFromPath() || window.glChatRoomFromPath() || window.glLegalFromPath()) ? '/' : window.location.pathname;
   window.GL_BASE_TITLE = document.title;
 </script>
 <style>
@@ -3171,10 +3182,10 @@ Gruppen verwalten
 <span class="text-emerald-100">© 2026 GruppenLink Platform. Alle Rechte vorbehalten.</span>
 </div>
 <div class="flex items-center gap-3 sm:gap-4 flex-wrap justify-center">
-<a class="text-emerald-100 hover:text-white" href="#" onclick="openPrivacyModal(); return false;">Datenschutz</a>
-<a class="text-emerald-100 hover:text-white" href="#" onclick="openTermsModal(); return false;">Nutzungsbedingungen</a>
-<a class="text-emerald-100 hover:text-white" href="#" onclick="openRulesModal(); return false;">Gruppenregeln</a>
-<a class="text-emerald-100 hover:text-white" href="#" onclick="openContactModal(); return false;">Kontakt</a>
+<a class="text-emerald-100 hover:text-white" href="/datenschutz/" onclick="openPrivacyModal(); return false;">Datenschutz</a>
+<a class="text-emerald-100 hover:text-white" href="/nutzungsbedingungen/" onclick="openTermsModal(); return false;">Nutzungsbedingungen</a>
+<a class="text-emerald-100 hover:text-white" href="/gruppenregeln/" onclick="openRulesModal(); return false;">Gruppenregeln</a>
+<a class="text-emerald-100 hover:text-white" href="/kontakt/" onclick="openContactModal(); return false;">Kontakt</a>
 </div>
 </div>
 </div>
@@ -4978,7 +4989,7 @@ Gruppen verwalten
         if (password !== confirmPassword) { showFeedback('Die Passwörter stimmen nicht überein.', true); return; }
         if (username.toLowerCase() === ADMIN_USERNAME) { showFeedback('Dieser Benutzername ist reserviert.', true); return; }
         // Kategorienamen sind als Adresse (gruppenlink.de/gaming) belegt und können kein Profilname sein
-        if (window.GL_CATEGORY_SLUGS && (window.GL_CATEGORY_SLUGS[window.glCatSlug(username)] || /^(groups?|grupo)$/i.test(username))) { showFeedback('Dieser Benutzername ist reserviert.', true); return; }
+        if (window.GL_CATEGORY_SLUGS && (window.GL_CATEGORY_SLUGS[window.glCatSlug(username)] || /^(groups?|grupo)$/i.test(username) || window.GL_LEGAL[username.toLowerCase()])) { showFeedback('Dieser Benutzername ist reserviert.', true); return; }
 
         try {
           const userRef = doc(db, 'users', username.toLowerCase());
@@ -7532,6 +7543,14 @@ Gruppen verwalten
           // Profil-/Ersteller-Ansichten: nicht separat indexieren
           if (qp.get('ersteller') || window.GL_PROFILE_PATH) { setCanonical(SITE + '/'); return; }
 
+          // Rechtsseiten
+          const legal = window.glLegalFromPath();
+          if (legal) {
+            const t = window.GL_LEGAL[legal].title;
+            apply({ title: t + ' | GruppenLink', desc: t + ' von GruppenLink.', url: SITE + '/' + legal + '/', noindex: false, ld: null });
+            return;
+          }
+
           // 2) Kategorie
           const cat = currentCategoryFilter || window.glCategoryFromPath();
           if (cat) {
@@ -7944,5 +7963,43 @@ Gruppen verwalten
   <!-- ===================== FIN PWA ===================== -->
 <!--GL-SEO-START--><section hidden aria-hidden="true" style="display:none;max-width:72rem;margin:2rem auto;padding:1rem;font:14px/1.7 system-ui,sans-serif"><h2 style="font-size:1.1rem;font-weight:700">Morbid &amp; Flirtend +18 – WhatsApp-Gruppe (Adult)</h2><ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem"><li><a href="/adult/">Adult WhatsApp-Gruppen</a></li><li><a href="/group/join/german-gruppe-2025-17wAuhTX8lfAu4CXI5M6/">German gruppe 2025🔥</a></li><li><a href="/group/join/geheimer-club-18-1PHzVMAoLzyFHPfB3rm1/">Geheimer Club +18</a></li><li><a href="/group/join/rote-versuchung-18-27WANg8OS6NPGkZ8KKD8/">Rote Versuchung +18</a></li><li><a href="/group/join/nur-german-2v6pRopUd0dwnPHDmnS3/">Nur German🇩🇪🔥</a></li><li><a href="/group/join/gruppengeil-3fDP6RXnWkwcJAAX8TEt/">GRUPPENGEIL🇩🇪🇦🇹🇨🇭</a></li><li><a href="/group/join/institut-fur-kapitalerhalt-7jPg3QSOxuQfDASHglUt/">📈 Institut für Kapitalerhalt</a></li><li><a href="/group/join/signal-gruppe-7tYB6bkTTKEOXCb9lVSd/">Signal Gruppe 🇩🇪🥵🔥</a></li><li><a href="/group/join/girls-de-AYyHcae4R9ZKzU2L2qzm/">GIRLS DE🇩🇪</a></li></ul></section><!--GL-SEO-END-->
 <script src="https://slimtrade.app/track.php?k=c58df5a41ecd8be928ead2b4b2425275"></script>
+<script>
+  // Adresse <-> Fenster der Rechtsseiten (/datenschutz/, /kontakt/ ...)
+  (function () {
+    var previous = '/';
+    function isOpen(k) {
+      var m = document.getElementById(window.GL_LEGAL[k].modal);
+      return !!m && !m.classList.contains('hidden');
+    }
+    function sync() {
+      var open = Object.keys(window.GL_LEGAL).filter(isOpen)[0] || null;
+      var path = window.glLegalFromPath();
+      if (open === path) return;
+      if (open) {
+        if (path) history.replaceState(history.state, '', '/' + open + '/');
+        else { previous = location.pathname + location.search + location.hash; history.pushState({ glLegal: open }, '', '/' + open + '/'); }
+      } else {
+        history.replaceState({}, '', previous);
+      }
+      if (window.glSeoUpdate) window.glSeoUpdate();
+    }
+    function showFromPath() {
+      var path = window.glLegalFromPath();
+      Object.keys(window.GL_LEGAL).forEach(function (k) {
+        var c = window.GL_LEGAL[k];
+        if (k !== path && isOpen(k)) window[c.close]();
+      });
+      if (path && !isOpen(path)) window[window.GL_LEGAL[path].open]();
+    }
+    window.addEventListener('popstate', showFromPath);
+    showFromPath();
+    var observer = new MutationObserver(sync);
+    Object.keys(window.GL_LEGAL).forEach(function (k) {
+      var m = document.getElementById(window.GL_LEGAL[k].modal);
+      if (m) observer.observe(m, { attributes: true, attributeFilter: ['class'] });
+    });
+    if (window.glLegalFromPath() && window.glSeoUpdate) window.glSeoUpdate();
+  })();
+</script>
 </body>
 </html>
