@@ -303,11 +303,17 @@
   };
   window.glCategoryFromPath = function () {
     try {
-      var m = window.location.pathname.match(/^\/(?:groups\/)?([^\/]+)\/?$/);
+      var m = window.location.pathname.match(/^\/(?:groups\/)?([^\/]+)(?:\/page-\d+)?\/?$/);
       if (!m) return null;
       return window.GL_CATEGORY_SLUGS[decodeURIComponent(m[1]).toLowerCase()] || null;
     } catch (e) { return null; }
   };
+  // Seitennummer aus der Kategorie-URL: /groups/<kategorie>/page-<n>
+  window.glPageFromPath = function () {
+    var m = window.location.pathname.match(/\/page-(\d+)\/?$/);
+    return m ? Math.max(1, parseInt(m[1], 10)) : 1;
+  };
+  window.glCatPagePath = function (cat, page) { return window.glCatPath(cat) + (cat && page > 1 ? '/page-' + page : ''); };
   // Profil-URL: gruppenlink.de/<Benutzername>. glProfileFromPath() liefert den Namen aus dem Pfad (oder null).
   window.glProfileFromPath = function () {
     try {
@@ -6677,13 +6683,19 @@ Gruppen verwalten
         }
         const activeClass = "w-8 h-8 rounded-lg bg-emerald-700 text-white font-bold text-xs flex items-center justify-center shadow-xs";
         const inactiveClass = "w-8 h-8 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs flex items-center justify-center transition-colors";
-        return '<button type="button" class="page-num-btn ' + (p === page ? activeClass : inactiveClass) + '" data-page="' + p + '">' + p + '</button>';
+        const cls = 'page-num-btn ' + (p === page ? activeClass : inactiveClass);
+        if (currentCategoryFilter && !currentCountryFilter && !normalize(currentQuery)) {
+          return '<a href="' + window.glCatPagePath(currentCategoryFilter, p) + '" class="' + cls + '" data-page="' + p + '">' + p + '</a>';
+        }
+        return '<button type="button" class="' + cls + '" data-page="' + p + '">' + p + '</button>';
       }).join('');
     }
 
     paginationPages.addEventListener('click', function(e) {
       const btn = e.target.closest('.page-num-btn');
       if (!btn) return;
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
       const p = parseInt(btn.getAttribute('data-page'), 10);
       if (!isNaN(p)) setPage(p);
     });
@@ -6752,7 +6764,13 @@ Gruppen verwalten
       }
     }
 
-    function setPage(page) { renderGrid(page); }
+    function setPage(page) {
+      renderGrid(page);
+      if (!currentCategoryFilter || currentCountryFilter || normalize(currentQuery)) return;
+      const target = window.glCatPagePath(currentCategoryFilter, currentPage);
+      if (window.location.pathname !== target) history.pushState({ glCategory: currentCategoryFilter }, '', target);
+      if (window.glSeoUpdate) window.glSeoUpdate();
+    }
     btnPrev.addEventListener('click', () => { if (currentPage > 1) setPage(currentPage - 1); });
     btnNext.addEventListener('click', () => { const totalPages = Math.max(1, Math.ceil(currentDisplayList.length / PAGE_SIZE)); if (currentPage < totalPages) setPage(currentPage + 1); });
 
@@ -6818,7 +6836,8 @@ Gruppen verwalten
       // Egal ob gefiltert oder nicht: currentDisplayList wird von renderGrid() ganz normal
       // mit 12 Gruppen pro Seite paginiert (siehe hasActiveFilter()/buildFilterLabel() oben).
       currentDisplayList = filtered;
-      renderGrid(1);
+      const fromUrl = currentCategoryFilter && !currentCountryFilter && !query_ && window.glCategoryFromPath() === currentCategoryFilter;
+      renderGrid(fromUrl ? window.glPageFromPath() : 1);
     }
 
     function updateCategoryActiveStyles() {
@@ -6874,6 +6893,7 @@ Gruppen verwalten
       const cat = window.glCategoryFromPath();
       if (cat === 'Chatrooms') return;
       if ((cat || null) !== currentCategoryFilter) applyCategory(cat || null, false);
+      else if (cat) { applyFilters(); if (window.glSeoUpdate) window.glSeoUpdate(); }
     });
 
     function updateCountryActiveStyles() {
@@ -7513,10 +7533,11 @@ Gruppen verwalten
           // 2) Kategorie
           const cat = currentCategoryFilter || window.glCategoryFromPath();
           if (cat) {
-            const url = SITE + '/' + window.glCatSlug(cat) + '/';
+            const pageNo = window.glCategoryFromPath() === cat ? window.glPageFromPath() : 1;
+            const url = SITE + window.glCatPagePath(cat, pageNo);
             const inCat = groups.filter(function(g) { return (g.category || 'Allgemein') === cat; });
             const n = inCat.length;
-            const title = cat + ' WhatsApp-Gruppen' + (n ? ' (' + n + ')' : '') + ' – kostenlos beitreten | GruppenLink';
+            const title = cat + ' WhatsApp-Gruppen' + (n ? ' (' + n + ')' : '') + (pageNo > 1 ? ' – Seite ' + pageNo : '') + ' – kostenlos beitreten | GruppenLink';
             const desc = cat + ' WhatsApp-Gruppen: ' + (n ? n + ' aktive Gruppen' : 'Gruppen') + ' entdecken und per Link kostenlos beitreten. Gruppen aus DE, AT & CH – täglich aktualisiert auf GruppenLink.';
             apply({ title: title, desc: desc, url: url, noindex: NOINDEX_CATS.indexOf(cat) !== -1, adult: ADULT_CATS.indexOf(cat) !== -1, ld: {
               '@context': 'https://schema.org',
