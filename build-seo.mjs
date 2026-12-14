@@ -7,8 +7,9 @@
 //   /group/join/<slug>-<id>/index.html  (página ligera por grupo = URL principal que comparte la app)
 //   /grupo/<slug>-<id>/index.html        (copia antigua; su canonical apunta a /group/join/...)
 //   /index.html                    (solo reescribe el bloque entre <!--GL-SEO-START--> y <!--GL-SEO-END-->)
+//   /groups/<kategorie>/page-<n>/index.html  (paginación: 12 grupos por página)
 //   /sitemap.xml
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { dirname } from 'node:path';
 
 const SITE = 'https://gruppenlink.de';
@@ -134,11 +135,14 @@ const latest = groups.filter(g => !ADULT.includes(g.category)).sort((a, b) => St
 write('index.html', inject(tpl, block('Kategorien & neueste WhatsApp-Gruppen', [...catLinks, ...latest.map(g => [gPath(g), title(g)])])));
 
 // Categorías
+const PAGE_SIZE = 12; // igual que PAGE_SIZE en index.html
+const pageUrls = [];
+const pageLinks = (c, pages) => Array.from({ length: pages }, (_, i) => [i ? `/groups/${catSlug(c)}/page-${i + 1}/` : `/${catSlug(c)}/`, `${c} – Seite ${i + 1}`]);
 for (const c of CATEGORIES) {
   const list = byCat(c), n = list.length, url = `${SITE}/${catSlug(c)}/`;
   const ttl = `${c} WhatsApp-Gruppen${n ? ` (${n})` : ''} – kostenlos beitreten | GruppenLink`;
   const desc = `${c} WhatsApp-Gruppen: ${n ? n + ' aktive Gruppen' : 'Gruppen'} entdecken und per Link kostenlos beitreten. Gruppen aus DE, AT & CH – täglich aktualisiert auf GruppenLink.`;
-  let h = inject(tpl, block(`${c} WhatsApp-Gruppen`, [...list.map(g => [gPath(g), title(g)]), ...catLinks]))
+  let h = inject(tpl, block(`${c} WhatsApp-Gruppen`, [...list.map(g => [gPath(g), title(g)]), ...pageLinks(c, Math.ceil(n / PAGE_SIZE)), ...catLinks]))
     .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(ttl)}</title>`)
     .replace(/(<meta name="description" content=")[^"]*(")/, (_, a, b) => a + esc(desc) + b)
     .replace(/(<link rel="canonical" href=")[^"]*(")/, (_, a, b) => a + url + b)
@@ -148,6 +152,29 @@ for (const c of CATEGORIES) {
     .replace(/(id="category-heading">)[^<]*(<)/, (_, a, b) => a + esc(`Deutsche ${c} WhatsApp Gruppen 2026`) + b);
   if (ADULT.includes(c)) h = h.replace('</head>', '<meta name="rating" content="adult"></head>');
   write(`${catSlug(c)}/index.html`, h);
+
+  // Paginación: /groups/<kategorie>/page-<n>/ (mismo tamaño y orden por votos que la app)
+  const sorted = [...list].sort((a, b) => (b.votes || 0) - (a.votes || 0));
+  const pages = Math.max(1, Math.ceil(n / PAGE_SIZE));
+  rmSync(`groups/${catSlug(c)}`, { recursive: true, force: true }); // borra páginas que ya no existen
+  write(`groups/${catSlug(c)}/index.html`, h); // misma página que /<kategorie>/ (canonical apunta allí)
+  for (let p = 2; p <= pages; p++) {
+    const pUrl = `${SITE}/groups/${catSlug(c)}/page-${p}/`;
+    const pTtl = `${c} WhatsApp-Gruppen – Seite ${p} | GruppenLink`;
+    const pDesc = `Seite ${p} von ${pages}: ${desc}`;
+    const links = [
+      ...sorted.slice((p - 1) * PAGE_SIZE, p * PAGE_SIZE).map(g => [gPath(g), title(g)]),
+      ...pageLinks(c, pages), ...catLinks];
+    const ph = inject(h, block(`${c} WhatsApp-Gruppen – Seite ${p}`, links))
+      .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(pTtl)}</title>`)
+      .replace(/(<meta name="description" content=")[^"]*(")/, (_, a, b) => a + esc(pDesc) + b)
+      .replace(/(<link rel="canonical" href=")[^"]*(")/, (_, a, b) => a + pUrl + b)
+      .replace(/(<meta property="og:url" content=")[^"]*(")/, (_, a, b) => a + pUrl + b)
+      .replace(/(<meta property="og:title" content=")[^"]*(")/, (_, a, b) => a + esc(pTtl) + b)
+      .replace(/(<meta property="og:description" content=")[^"]*(")/, (_, a, b) => a + esc(pDesc) + b);
+    write(`groups/${catSlug(c)}/page-${p}/index.html`, ph);
+    pageUrls.push([pUrl, today, '0.5']);
+  }
 }
 
 // Gruppen
@@ -158,6 +185,7 @@ for (const g of groups) {
 
 // Sitemap (solo URLs que existen y devuelven 200)
 const urls = [[SITE + '/', today, '1.0'], ...CATEGORIES.map(c => [`${SITE}/${catSlug(c)}/`, today, '0.8']),
+  ...pageUrls,
   ...groups.map(g => [SITE + gPath(g), String(g.approvedAt || g.submittedAt || today).slice(0, 10), '0.6'])];
 for (const p of ['impressum', 'datenschutz']) if (existsSync(p + '.html') || existsSync(p + '/index.html')) urls.push([`${SITE}/${p}`, today, '0.3']);
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([l, d, p]) => `  <url><loc>${esc(l)}</loc><lastmod>${d}</lastmod><priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`);
