@@ -433,6 +433,11 @@
   html.group-view #join-modal #modal-close-btn { display: none !important; }
   html.group-view #join-modal:not(.gv-ready) { visibility: hidden; }
 </style>
+<style>
+  /* Fotos von Adult-Gruppen (18+) in den Listen unscharf */
+  img.gl-adult-blur { filter: blur(10px); transform: scale(1.2); }
+  img.gl-adult-blur.grayscale { filter: blur(10px) grayscale(1); }
+</style>
 <script type="application/ld+json" id="gl-dynamic-ld">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","@id":"https://gruppenlink.de/group/join/geile-gruppe-DZM4ATuBnGUPQaAUSEw4/","url":"https://gruppenlink.de/group/join/geile-gruppe-DZM4ATuBnGUPQaAUSEw4/","name":"geile Gruppe 🇩🇪🇸🇪 – WhatsApp-Gruppe (Adult) | GruppenLink","description":"geile Gruppe 🇩🇪🇸🇪 – WhatsApp-Gruppe in der Kategorie Adult. Heiße 18+ WhatsApp-Gruppe (geile Gruppe DESE) für Erwachsene mit Fokus auf direkten Austausch…","inLanguage":"de","isPartOf":{"@id":"https://gruppenlink.de/#website"},"breadcrumb":{"@id":"https://gruppenlink.de/group/join/geile-gruppe-DZM4ATuBnGUPQaAUSEw4/#breadcrumb"}},{"@id":"https://gruppenlink.de/group/join/geile-gruppe-DZM4ATuBnGUPQaAUSEw4/#breadcrumb","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GruppenLink","item":"https://gruppenlink.de/"},{"@type":"ListItem","position":2,"name":"Adult","item":"https://gruppenlink.de/adult/"},{"@type":"ListItem","position":3,"name":"geile Gruppe 🇩🇪🇸🇪","item":"https://gruppenlink.de/group/join/geile-gruppe-DZM4ATuBnGUPQaAUSEw4/"}]}]}</script><meta name="rating" content="adult"></head>
 <body class="bg-[#f2f5f7] min-h-screen flex flex-col font-sans antialiased text-slate-800 selection:bg-emerald-200">
 
@@ -964,6 +969,11 @@
 </div>
 <!-- MAIN CONTENT WRAPPER -->
 <main class="w-full max-w-[1240px] mx-auto px-3 sm:px-6 py-5 flex-1 flex flex-col gap-5">
+<!-- Titel & Einleitung (nur Startseite) -->
+<div class="text-center px-2 pt-2 sm:pt-6" id="home-intro">
+<h1 class="font-display font-bold text-slate-900 text-2xl sm:text-4xl leading-tight">GruppenLink – Finde &amp; teile deutsche WhatsApp-Gruppen</h1>
+<p class="mt-3 mx-auto max-w-3xl text-sm sm:text-lg text-slate-600 leading-relaxed">Die kostenlose Plattform für öffentliche WhatsApp-Gruppen in Deutschland, Österreich und der Schweiz. Entdecke neue Communities oder füge deine eigene Gruppe hinzu!</p>
+</div>
 <!-- 2. CATEGORY ICONS BAR (Horizontal rounded circles matching screenshot IMAGE_18) -->
 <div class="bg-white rounded-xl shadow-xs border border-slate-200/80 p-3 sm:p-4">
 <div class="flex items-center justify-between gap-4 mb-2">
@@ -1071,12 +1081,12 @@
 <!-- 3. DIRECTORY SUBHEADER -->
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
 <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap w-full sm:w-auto">
-<h1 class="text-xl sm:text-2xl font-bold text-slate-900 font-display flex items-center gap-2">
+<h2 class="text-xl sm:text-2xl font-bold text-slate-900 font-display flex items-center gap-2">
 <span class="" id="category-heading">Deutsche WhatsApp Gruppen 2026</span>
 <button class="text-amber-500 hover:text-amber-600 inline-flex items-center" id="rss-btn" title="RSS Feed abonnieren">
 <span class="material-symbols-outlined text-[22px] notranslate" translate="no">rss_feed</span>
 </button>
-</h1>
+</h2>
 </div>
 <!-- Quick stats & info -->
 <div class="flex items-center justify-center sm:justify-start gap-2 sm:gap-3 text-xs text-slate-500 w-full sm:w-auto flex-wrap">
@@ -3794,7 +3804,7 @@ Gruppen verwalten
       const safeId = escapeHtml(g.id);
       const groupTitle = g.name || (g.tags ? g.tags.split(' ')[0] : (g.category || 'WhatsApp Gruppe'));
       const imgTag = g.image
-        ? '<img alt="Avatar" class="w-full h-full object-cover grayscale opacity-70" src="' + escapeHtml(g.image) + '">'
+        ? '<img alt="Avatar" class="w-full h-full object-cover grayscale opacity-70' + (g.category === 'Adult' ? ' gl-adult-blur' : '') + '" src="' + escapeHtml(g.image) + '">'
         : '<span class="material-symbols-outlined text-slate-300 text-[40px] notranslate" translate="no">groups</span>';
       const dateStr = formatDate(g.approvedAt || g.submittedAt) || '';
       return '<div class="expired-group-card bg-white rounded-xl border border-red-200 shadow-2xs p-3.5 flex flex-col justify-between relative" data-notif-group-id="' + safeId + '">'
@@ -5110,7 +5120,7 @@ Gruppen verwalten
       const groupTitle = item.name || (item.tags ? item.tags.split(' ')[0] : (item.category || 'WhatsApp Gruppe'));
       const desc = item.tags ? (item.tags + ' ' + (item.description || '')) : (item.description || '');
       const imgTag = item.image
-        ? '<img alt="Avatar" class="w-full h-full object-cover' + (showGray ? ' grayscale opacity-70' : '') + '" src="' + escapeHtml(item.image) + '">'
+        ? '<img alt="Avatar" class="w-full h-full object-cover' + (showGray ? ' grayscale opacity-70' : '') + (item.category === 'Adult' ? ' gl-adult-blur' : '') + '" src="' + escapeHtml(item.image) + '">'
         : '<span class="material-symbols-outlined text-slate-300 text-[40px] notranslate" translate="no">groups</span>';
       const dateStr = formatDate(item.approvedAt || item.submittedAt) || '';
       const statusBadge = (isExpired || flaggedExpired)
@@ -6598,7 +6608,7 @@ Gruppen verwalten
       const groupTitle = item.name || (item.tags ? item.tags.split(' ')[0] : (item.category || 'WhatsApp Gruppe'));
       const desc = item.tags ? (item.tags + ' ' + (item.description || '')) : (item.description || '');
       const imgTag = item.image
-        ? '<img alt="Avatar" class="w-full h-full object-cover" src="' + escapeHtml(item.image) + '">'
+        ? '<img alt="Avatar" class="w-full h-full object-cover' + (item.category === 'Adult' ? ' gl-adult-blur' : '') + '" src="' + escapeHtml(item.image) + '">'
         : '<span class="material-symbols-outlined text-slate-300 text-[40px] notranslate" translate="no">groups</span>';
       const dateStr = formatDate(item.approvedAt || item.submittedAt) || '';
       const linkExpired = item.linkExpired === true;
@@ -6762,6 +6772,8 @@ Gruppen verwalten
 
     // Überschrift (H1) passend zur gewählten Kategorie: "Deutsche <Kategorie> WhatsApp Gruppen 2026"
     function updateCategoryHeading() {
+      const intro = document.getElementById('home-intro');
+      if (intro) intro.classList.toggle('hidden', !!currentCategoryFilter);
       const el = document.getElementById('category-heading');
       if (!el) return;
       const cat = currentCategoryFilter;
