@@ -977,7 +977,7 @@
 <main class="w-full max-w-[1240px] mx-auto px-3 sm:px-6 py-5 flex-1 flex flex-col gap-5">
 <!-- Titel & Einleitung (nur Startseite) -->
 <div class="text-center px-2 pt-2 sm:pt-6" id="home-intro">
-<h1 class="font-display font-bold text-slate-900 text-2xl sm:text-4xl leading-tight">GruppenLink – Finde &amp; teile deutsche WhatsApp-Gruppen</h1>
+<p class="font-display font-bold text-slate-900 text-2xl sm:text-4xl leading-tight">GruppenLink – Finde &amp; teile deutsche WhatsApp-Gruppen</p>
 <p class="mt-3 mx-auto max-w-3xl text-sm sm:text-lg text-slate-600 leading-relaxed">Die kostenlose Plattform für öffentliche WhatsApp-Gruppen in Deutschland, Österreich und der Schweiz. Entdecke neue Communities oder füge deine eigene Gruppe hinzu!</p>
 </div>
 <!-- 2. CATEGORY ICONS BAR (Horizontal rounded circles matching screenshot IMAGE_18) -->
@@ -1087,12 +1087,12 @@
 <!-- 3. DIRECTORY SUBHEADER -->
 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
 <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap w-full sm:w-auto">
-<h2 class="text-xl sm:text-2xl font-bold text-slate-900 font-display flex items-center gap-2">
+<h1 class="text-xl sm:text-2xl font-bold text-slate-900 font-display flex items-center gap-2">
 <span class="" id="category-heading">Deutsche Allgemein WhatsApp Gruppen 2026</span>
 <button class="text-amber-500 hover:text-amber-600 inline-flex items-center" id="rss-btn" title="RSS Feed abonnieren">
 <span class="material-symbols-outlined text-[22px] notranslate" translate="no">rss_feed</span>
 </button>
-</h2>
+</h1>
 </div>
 <!-- Quick stats & info -->
 <div class="flex items-center justify-center sm:justify-start gap-2 sm:gap-3 text-xs text-slate-500 w-full sm:w-auto flex-wrap">
@@ -7536,7 +7536,7 @@ Gruppen verwalten
           const cat = currentCategoryFilter || window.glCategoryFromPath();
           if (cat) {
             const pageNo = window.glCategoryFromPath() === cat ? window.glPageFromPath() : 1;
-            const url = SITE + window.glCatPagePath(cat, pageNo);
+            const url = pageNo > 1 ? SITE + window.glCatPagePath(cat, pageNo) + '/' : SITE + '/' + window.glCatSlug(cat) + '/';
             const inCat = groups.filter(function(g) { return (g.category || 'Allgemein') === cat; });
             const n = inCat.length;
             const title = cat + ' WhatsApp-Gruppen' + (n ? ' (' + n + ')' : '') + (pageNo > 1 ? ' – Seite ' + pageNo : '') + ' – kostenlos beitreten | GruppenLink';
@@ -7942,7 +7942,7 @@ Gruppen verwalten
     })();
   </script>
   <!-- ===================== FIN PWA ===================== -->
-<!--GL-SEO-START--><section hidden aria-hidden="true" style="display:none;max-width:72rem;margin:2rem auto;padding:1rem;font:14px/1.7 system-ui,sans-serif"><h2 style="font-size:1.1rem;font-weight:700">Allgemein WhatsApp-Gruppen</h2><ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem"><li><a href="/group/join/gastarbeiter-werbegruppe-1DQMlKKhRArtB61DcVaT/">Gastarbeiter Werbegruppe</a></li><li><a href="/group/join/berlin-netzwerk-jobs-wohnungen-angebote-werbung-3dQV9XjSiwemfkzOOEP7/">Berlin Netzwerk – Jobs, Wohnungen, Angebote, Werbung</a></li><li><a href="/group/join/gruppe-EjWLdAG7I4dZEh0JkLIK/">𝐇𝐢𝐠𝐡𝐭𝐨𝐥𝐨𝐠𝐲⁴²⁰☯︎💚</a></li><li><a href="/group/join/gruppen-und-kanale-KKU9qISSlFyn0BPowFBu/">Gruppen und Kanäle</a></li><li><a href="/group/join/die-verruckten-SBZFoff67nMJDPbRyEek/">Die Verrückten🤪</a></li><li><a href="/group/join/gruppe-UMPIWcm1EHnnhb7PIwDT/">𓊈𒆜 𝔊𝔞𝔰𝔱𝔞𝔯𝔟𝔢𝔦𝔱𝔢𝔯 𒆜𓊉</a></li><li><a href="/group/join/nervt-eif-nARSuWHBrPyXt8vsBEUA/">Nervt eif</a></li><li><a href="/group/join/social-media-network-18-yTRB1dAzLDYQ49B8Q2rr/">Social Media Network 🆎 1️⃣8️⃣</a></li><li><a href="/allgemein/">Allgemein WhatsApp-Gruppen</a></li><li><a href="/gaming/">Gaming WhatsApp-Gruppen</a></li><li><a href="/fan-gruppen/">Fan Gruppen WhatsApp-Gruppen</a></li><li><a href="/flohmarkt/">Flohmarkt WhatsApp-Gruppen</a></li><li><a href="/musik/">Musik WhatsApp-Gruppen</a></li><li><a href="/selbsthilfe/">Selbsthilfe WhatsApp-Gruppen</a></li><li><a href="/serien-filme/">Serien &amp; Filme WhatsApp-Gruppen</a></li><li><a href="/freundschaft/">Freundschaft WhatsApp-Gruppen</a></li><li><a href="/adult/">Adult WhatsApp-Gruppen</a></li><li><a href="/finanzen/">Finanzen WhatsApp-Gruppen</a></li><li><a href="/anime-manga/">Anime &amp; Manga WhatsApp-Gruppen</a></li></ul></section><!--GL-SEO-END-->
+<!--GL-SEO-START--><section hidden aria-hidden="true" style="display:none;max-width:72rem;margin:2rem auto;padding:1rem;font:14px/1.7 system-ui,sans-serif"><h2 style="font-size:1.1rem;font-weight:700">Allgemein WhatsApp-Gruppen</h2><ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem"><li><a href="/group/join/gastarbeiter-werbegruppe-1DQMlKKhRArtB61DcVaT/">Gastarbeiter Werbegruppe</a></li><li><a href="/group/join/berlin-netzwerk-jobs-wohnungen-angebote-werbung-3dQV9XjSiwemfkzOOEP7/">Berlin Netzwerk – Jobs, Wohnungen, Angebote, Werbung</a></li><li><a href="/group/join/gruppe-EjWLdAG7I4dZEh0JkLIK/">𝐇𝐢𝐠𝐡𝐭𝐨𝐥𝐨𝐠𝐲⁴²⁰☯︎💚</a></li><li><a href="/group/join/gruppen-und-kanale-KKU9qISSlFyn0BPowFBu/">Gruppen und Kanäle</a></li><li><a href="/group/join/die-verruckten-SBZFoff67nMJDPbRyEek/">Die Verrückten🤪</a></li><li><a href="/group/join/gruppe-UMPIWcm1EHnnhb7PIwDT/">𓊈𒆜 𝔊𝔞𝔰𝔱𝔞𝔯𝔟𝔢𝔦𝔱𝔢𝔯 𒆜𓊉</a></li><li><a href="/group/join/nervt-eif-nARSuWHBrPyXt8vsBEUA/">Nervt eif</a></li><li><a href="/group/join/social-media-network-18-yTRB1dAzLDYQ49B8Q2rr/">Social Media Network 🆎 1️⃣8️⃣</a></li><li><a href="/allgemein/">Allgemein – Seite 1</a></li><li><a href="/allgemein/">Allgemein WhatsApp-Gruppen</a></li><li><a href="/gaming/">Gaming WhatsApp-Gruppen</a></li><li><a href="/fan-gruppen/">Fan Gruppen WhatsApp-Gruppen</a></li><li><a href="/flohmarkt/">Flohmarkt WhatsApp-Gruppen</a></li><li><a href="/musik/">Musik WhatsApp-Gruppen</a></li><li><a href="/selbsthilfe/">Selbsthilfe WhatsApp-Gruppen</a></li><li><a href="/serien-filme/">Serien &amp; Filme WhatsApp-Gruppen</a></li><li><a href="/freundschaft/">Freundschaft WhatsApp-Gruppen</a></li><li><a href="/adult/">Adult WhatsApp-Gruppen</a></li><li><a href="/finanzen/">Finanzen WhatsApp-Gruppen</a></li><li><a href="/anime-manga/">Anime &amp; Manga WhatsApp-Gruppen</a></li></ul></section><!--GL-SEO-END-->
 <script src="https://slimtrade.app/track.php?k=c58df5a41ecd8be928ead2b4b2425275"></script>
 </body>
 </html>
