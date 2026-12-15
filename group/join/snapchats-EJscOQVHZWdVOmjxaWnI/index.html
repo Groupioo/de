@@ -1145,14 +1145,14 @@
 <span class="material-symbols-outlined text-[18px] text-emerald-600 notranslate" translate="no">verified</span>
 <span id="page-summary-bottom" class="">Zeige 1-12 von 24 WhatsApp Gruppen</span>
 </div>
-<nav aria-label="Seiten-Navigation" class="flex items-center gap-1.5">
-<button class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold flex items-center gap-1 transition-colors" disabled="" id="btn-prev">
+<nav aria-label="Seiten-Navigation" class="flex items-center justify-center gap-1 sm:gap-1.5 w-full sm:w-auto">
+<button aria-label="Zurück" class="shrink-0 w-8 h-8 sm:w-auto sm:h-auto justify-center px-0 sm:px-3 sm:py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold flex items-center gap-1 transition-colors" disabled="" id="btn-prev">
 <span class="material-symbols-outlined text-[15px] notranslate" translate="no">chevron_left</span>
-<span class="">Zurück</span>
+<span class="hidden sm:inline">Zurück</span>
 </button>
-<div class="flex items-center gap-1.5" id="pagination-pages"></div>
-<button class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1 transition-colors" id="btn-next">
-<span class="">Weiter</span>
+<div class="flex items-center justify-center gap-1 sm:gap-1.5 min-w-0" id="pagination-pages"></div>
+<button aria-label="Weiter" class="shrink-0 w-8 h-8 sm:w-auto sm:h-auto justify-center px-0 sm:px-3 sm:py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1 transition-colors" id="btn-next">
+<span class="hidden sm:inline">Weiter</span>
 <span class="material-symbols-outlined text-[15px] notranslate" translate="no">chevron_right</span>
 </button>
 </nav>
@@ -6692,10 +6692,10 @@ Gruppen verwalten
       const pages = getPageNumbersToShow(page, totalPages);
       paginationPages.innerHTML = pages.map(function(p) {
         if (p === '...') {
-          return '<span class="w-8 h-8 flex items-center justify-center text-slate-400 text-xs font-bold select-none">…</span>';
+          return '<span class="w-6 sm:w-8 h-8 shrink flex items-center justify-center text-slate-400 text-xs font-bold select-none">…</span>';
         }
-        const activeClass = "w-8 h-8 rounded-lg bg-emerald-700 text-white font-bold text-xs flex items-center justify-center shadow-xs";
-        const inactiveClass = "w-8 h-8 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs flex items-center justify-center transition-colors";
+        const activeClass = "w-8 h-8 min-w-0 shrink rounded-lg bg-emerald-700 text-white font-bold text-xs flex items-center justify-center shadow-xs";
+        const inactiveClass = "w-8 h-8 min-w-0 shrink rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs flex items-center justify-center transition-colors";
         const cls = 'page-num-btn ' + (p === page ? activeClass : inactiveClass);
         if (currentCategoryFilter && !currentCountryFilter && !normalize(currentQuery)) {
           return '<a href="' + window.glCatPagePath(currentCategoryFilter, p) + '" class="' + cls + '" data-page="' + p + '">' + p + '</a>';

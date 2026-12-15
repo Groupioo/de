@@ -1143,14 +1143,14 @@
 <span class="material-symbols-outlined text-[18px] text-emerald-600 notranslate" translate="no">verified</span>
 <span id="page-summary-bottom" class="">Zeige 1-12 von 24 WhatsApp Gruppen</span>
 </div>
-<nav aria-label="Seiten-Navigation" class="flex items-center gap-1.5">
-<button class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold flex items-center gap-1 transition-colors" disabled="" id="btn-prev">
+<nav aria-label="Seiten-Navigation" class="flex items-center justify-center gap-1 sm:gap-1.5 w-full sm:w-auto">
+<button aria-label="Zurück" class="shrink-0 w-8 h-8 sm:w-auto sm:h-auto justify-center px-0 sm:px-3 sm:py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold flex items-center gap-1 transition-colors" disabled="" id="btn-prev">
 <span class="material-symbols-outlined text-[15px] notranslate" translate="no">chevron_left</span>
-<span class="">Zurück</span>
+<span class="hidden sm:inline">Zurück</span>
 </button>
-<div class="flex items-center gap-1.5" id="pagination-pages"></div>
-<button class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1 transition-colors" id="btn-next">
-<span class="">Weiter</span>
+<div class="flex items-center justify-center gap-1 sm:gap-1.5 min-w-0" id="pagination-pages"></div>
+<button aria-label="Weiter" class="shrink-0 w-8 h-8 sm:w-auto sm:h-auto justify-center px-0 sm:px-3 sm:py-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold flex items-center gap-1 transition-colors" id="btn-next">
+<span class="hidden sm:inline">Weiter</span>
 <span class="material-symbols-outlined text-[15px] notranslate" translate="no">chevron_right</span>
 </button>
 </nav>
@@ -6690,10 +6690,10 @@ Gruppen verwalten
       const pages = getPageNumbersToShow(page, totalPages);
       paginationPages.innerHTML = pages.map(function(p) {
         if (p === '...') {
-          return '<span class="w-8 h-8 flex items-center justify-center text-slate-400 text-xs font-bold select-none">…</span>';
+          return '<span class="w-6 sm:w-8 h-8 shrink flex items-center justify-center text-slate-400 text-xs font-bold select-none">…</span>';
         }
-        const activeClass = "w-8 h-8 rounded-lg bg-emerald-700 text-white font-bold text-xs flex items-center justify-center shadow-xs";
-        const inactiveClass = "w-8 h-8 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs flex items-center justify-center transition-colors";
+        const activeClass = "w-8 h-8 min-w-0 shrink rounded-lg bg-emerald-700 text-white font-bold text-xs flex items-center justify-center shadow-xs";
+        const inactiveClass = "w-8 h-8 min-w-0 shrink rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 font-bold text-xs flex items-center justify-center transition-colors";
         const cls = 'page-num-btn ' + (p === page ? activeClass : inactiveClass);
         if (currentCategoryFilter && !currentCountryFilter && !normalize(currentQuery)) {
           return '<a href="' + window.glCatPagePath(currentCategoryFilter, p) + '" class="' + cls + '" data-page="' + p + '">' + p + '</a>';
@@ -7959,7 +7959,7 @@ Gruppen verwalten
     })();
   </script>
   <!-- ===================== FIN PWA ===================== -->
-<!--GL-SEO-START--><section hidden aria-hidden="true" style="display:none;max-width:72rem;margin:2rem auto;padding:1rem;font:14px/1.7 system-ui,sans-serif"><h2 style="font-size:1.1rem;font-weight:700">👀 Irgendwas mit Chaos – WhatsApp-Gruppe (Freundschaft)</h2><ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem"><li><a href="/freundschaft/">Freundschaft WhatsApp-Gruppen</a></li><li><a href="/group/join/die-marmeladen-mafia-NS9Jgduu0rVJgqIn5TBn/">Die Marmeladen-Mafia</a></li><li><a href="/group/join/vorgruppe-talking4pride-VXcb6llMMC7wDbm79739/">🏳️‍🌈Vorgruppe Talking4Pride🏳️‍🌈</a></li><li><a href="/group/join/vater-unter-sich-d2PGZMMNRNdnTe5hwdSt/">Väter unter sich ⚽️🍺🍺</a></li><li><a href="/group/join/friendship-neue-personen-kennenlernen-jPKEu1x6Oawt0ZH9mrRj/">Friendship❤️-Neue Personen kennenlernen</a></li></ul></section><!--GL-SEO-END-->
+<!--GL-SEO-START--><section hidden aria-hidden="true" style="display:none;max-width:72rem;margin:2rem auto;padding:1rem;font:14px/1.7 system-ui,sans-serif"><h2 style="font-size:1.1rem;font-weight:700">👀 Irgendwas mit Chaos – WhatsApp-Gruppe (Freundschaft)</h2><ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem"><li><a href="/freundschaft/">Freundschaft WhatsApp-Gruppen</a></li><li><a href="/group/join/die-marmeladen-mafia-NS9Jgduu0rVJgqIn5TBn/">Die Marmeladen-Mafia</a></li><li><a href="/group/join/vorgruppe-talking4pride-VXcb6llMMC7wDbm79739/">🏳️‍🌈Vorgruppe Talking4Pride🏳️‍🌈</a></li><li><a href="/group/join/vater-unter-sich-d2PGZMMNRNdnTe5hwdSt/">Väter unter sich ⚽️🍺🍺</a></li><li><a href="/group/join/friendship-neue-personen-kennenlernen-jPKEu1x6Oawt0ZH9mrRj/">Friendship❤️-Neue Personen kennenlernen</a></li><li><a href="/group/join/willkommen-in-der-u25-runde-leudZjqoKVxsFs4S01o5/">🥳 Willkommen in der Ü25-Runde! 🥳</a></li></ul></section><!--GL-SEO-END-->
 <script src="https://slimtrade.app/track.php?k=c58df5a41ecd8be928ead2b4b2425275"></script>
 <script>
   // Adresse <-> Fenster der Rechtsseiten (/datenschutz/, /kontakt/ ...)
