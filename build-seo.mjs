@@ -17,6 +17,8 @@ const PROJECT = 'groupio-58815';
 const API_KEY = 'AIzaSyBp6Irj2Bvrdph0KuGpgf2AEXdR0LL6tXE';
 const CATEGORIES = ['Allgemein', 'Gaming', 'Fan Gruppen', 'Flohmarkt', 'Musik', 'Selbsthilfe', 'Serien & Filme', 'Freundschaft', 'Adult', 'Finanzen', 'Anime & Manga'];
 const ADULT = ['Adult'];
+const INDEX_ADULT = true; // true: Adult se indexa y entra al sitemap. Pon false para noindex + fuera del sitemap.
+const NOINDEX = '<meta name="robots" content="noindex, follow">';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const clip = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; };
@@ -55,7 +57,8 @@ async function loadGroups() {
 }
 
 // ---------- Plantillas ----------
-const block = (h2, links) => `<!--GL-SEO-START--><section hidden aria-hidden="true" style="display:none;max-width:72rem;margin:2rem auto;padding:1rem;font:14px/1.7 system-ui,sans-serif"><h2 style="font-size:1.1rem;font-weight:700">${esc(h2)}</h2><ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem">${links.map(([h, t]) => `<li><a href="${h}">${esc(t)}</a></li>`).join('')}</ul></section><!--GL-SEO-END-->`;
+// Bloque VISIBLE (antes estaba oculto con display:none, lo que Google ignora o penaliza como "hidden links")
+const block = (h2, links, extra = '') => `<!--GL-SEO-START--><section style="max-width:72rem;margin:2rem auto;padding:1rem;font:14px/1.7 system-ui,sans-serif"><h2 style="font-size:1.1rem;font-weight:700">${esc(h2)}</h2>${extra}<ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem">${links.map(([h, t]) => `<li><a href="${h}">${esc(t)}</a></li>`).join('')}</ul></section><!--GL-SEO-END-->`;
 const catLinks = CATEGORIES.map(c => ['/' + catSlug(c) + '/', c + ' WhatsApp-Gruppen']);
 
 function groupPage(g, same) {
@@ -93,7 +96,8 @@ function groupAppPage(g, same, tpl) {
   const icon = SITE + '/apple-touch-icon.png';
   const img = adult || !real ? icon : real; // Adult: nunca la foto del grupo en la vista previa
   const links = [[`/${catSlug(cat)}/`, cat + ' WhatsApp-Gruppen'], ...same.map(x => [gPath(x), title(x)])];
-  let h = inject(tpl, block(`${t} – WhatsApp-Gruppe (${cat})`, links))
+  const extra = `<p>${esc(clip(g.description || '', 400))}</p>${g.tags ? `<p>${esc(clip(g.tags, 200))}</p>` : ''}<p>Kategorie: <a href="/${catSlug(cat)}/">${esc(cat)}</a></p>`;
+  let h = inject(tpl, block(`${t} – WhatsApp-Gruppe (${cat})`, links, extra))
     .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(ttl)}</title>`)
     .replace(/(<meta name="description" content=")[^"]*(")/, (_, a, b) => a + esc(desc) + b)
     .replace(/(<link rel="canonical" href=")[^"]*(")/, (_, a, b) => a + url + b)
@@ -111,7 +115,7 @@ function groupAppPage(g, same, tpl) {
     { '@type': 'WebPage', '@id': url, url, name: ttl, description: desc, inLanguage: 'de', isPartOf: { '@id': SITE + '/#website' }, breadcrumb: { '@id': url + '#breadcrumb' } },
     { '@id': url + '#breadcrumb', '@type': 'BreadcrumbList', itemListElement: [['GruppenLink', SITE + '/'], [cat, `${SITE}/${catSlug(cat)}/`], [t, url]].map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x[0], item: x[1] })) } ] };
   h = h.replace('</head>', () => `<script type="application/ld+json" id="gl-dynamic-ld">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script></head>`);
-  if (adult) h = h.replace('</head>', '<meta name="rating" content="adult"></head>');
+  if (adult) h = h.replace('</head>', `<meta name="rating" content="adult">${INDEX_ADULT ? '' : NOINDEX}</head>`);
   return h;
 }
 
@@ -150,7 +154,7 @@ for (const c of CATEGORIES) {
     .replace(/(<meta property="og:title" content=")[^"]*(")/, (_, a, b) => a + esc(ttl) + b)
     .replace(/(<meta property="og:description" content=")[^"]*(")/, (_, a, b) => a + esc(desc) + b)
     .replace(/(id="category-heading">)[^<]*(<)/, (_, a, b) => a + esc(`Deutsche ${c} WhatsApp Gruppen 2026`) + b);
-  if (ADULT.includes(c)) h = h.replace('</head>', '<meta name="rating" content="adult"></head>');
+  if (ADULT.includes(c)) h = h.replace('</head>', `<meta name="rating" content="adult">${INDEX_ADULT ? '' : NOINDEX}</head>`);
   write(`${catSlug(c)}/index.html`, h);
 
   // Paginación: /groups/<kategorie>/page-<n>/ (mismo tamaño y orden por votos que la app)
@@ -173,7 +177,7 @@ for (const c of CATEGORIES) {
       .replace(/(<meta property="og:title" content=")[^"]*(")/, (_, a, b) => a + esc(pTtl) + b)
       .replace(/(<meta property="og:description" content=")[^"]*(")/, (_, a, b) => a + esc(pDesc) + b);
     write(`groups/${catSlug(c)}/page-${p}/index.html`, ph);
-    pageUrls.push([pUrl, today, '0.5']);
+    if (INDEX_ADULT || !ADULT.includes(c)) pageUrls.push([pUrl, today, '0.5']);
   }
 }
 
@@ -198,9 +202,13 @@ for (const g of groups) {
 }
 
 // Sitemap (solo URLs que existen y devuelven 200)
-const urls = [[SITE + '/', today, '1.0'], ...CATEGORIES.map(c => [`${SITE}/${catSlug(c)}/`, today, '0.8']),
+const inSitemap = g => INDEX_ADULT || !ADULT.includes(g.category);
+const dateOf = g => String(g.approvedAt || g.submittedAt || '').slice(0, 10);
+const catDate = c => byCat(c).map(dateOf).filter(Boolean).sort().pop() || today; // fecha real, no "hoy"
+const latestAll = groups.filter(inSitemap).map(dateOf).filter(Boolean).sort().pop() || today;
+const urls = [[SITE + '/', latestAll, '1.0'], ...CATEGORIES.filter(c => INDEX_ADULT || !ADULT.includes(c)).map(c => [`${SITE}/${catSlug(c)}/`, catDate(c), '0.8']),
   ...pageUrls,
-  ...groups.map(g => [SITE + gPath(g), String(g.approvedAt || g.submittedAt || today).slice(0, 10), '0.6'])];
+  ...groups.filter(inSitemap).map(g => [SITE + gPath(g), dateOf(g) || today, '0.6'])];
 for (const p of ['impressum']) if (existsSync(p + '.html') || existsSync(p + '/index.html')) urls.push([`${SITE}/${p}`, today, '0.3']);
 writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([l, d, p]) => `  <url><loc>${esc(l)}</loc><lastmod>${d}</lastmod><priority>${p}</priority></url>`).join('\n')}\n</urlset>\n`);
 console.log(`OK: ${groups.length} grupos, ${CATEGORIES.length} categorías, ${urls.length} URLs en sitemap.xml`);
