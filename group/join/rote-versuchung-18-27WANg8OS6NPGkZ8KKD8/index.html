@@ -273,7 +273,7 @@
     } catch (e) {}
   })();
   // Kategorie-URL: gruppenlink.de/<kategorie> (z. B. /gaming, /serien-filme, /anime-manga)
-  window.GL_CATEGORIES = ['Allgemein', 'Gaming', 'Fan Gruppen', 'Flohmarkt', 'Musik', 'Selbsthilfe', 'Serien & Filme', 'Freundschaft', 'Adult', 'Chatrooms', 'Finanzen', 'Anime & Manga'];
+  window.GL_CATEGORIES = ['Allgemein', 'Gaming', 'Fan Gruppen', 'Flohmarkt', 'Musik', 'Selbsthilfe', 'Serien & Filme', 'Freundschaft', 'Adult', 'Chatrooms', 'Finanzen', 'Anime & Manga', 'Dating & Singles', 'LGBTQ', 'Memes & Humor', 'Community'];
   window.glCatSlug = function (name) {
     return String(name || '').toLowerCase().replace(/&/g, ' ').trim().replace(/\s+/g, '-');
   };
@@ -387,6 +387,20 @@
     #modal-whatsapp-link, #modal-whatsapp-link::after,
     #modal-whatsapp-link .material-symbols-outlined { animation: none !important; }
   }
+  /* Kategorien-Leiste: zentriert, wenn sie passt; scrollbar ab dem ersten Eintrag, wenn sie zu breit ist
+     (ersetzt justify-center, das bei Überlauf links Einträge abschneidet) */
+  @media (min-width: 640px) {
+    .gl-cat-row > :first-child { margin-left: auto; }
+    .gl-cat-row > :last-child { margin-right: auto; }
+  }
+  /* SEO-Block (Kategorien & neueste Gruppen): eingeklappt, öffnet per Klick */
+  .gl-seo summary { cursor: pointer; color: #0d5c46; font-weight: 700; list-style: none; display: flex; align-items: center; gap: .45rem; }
+  .gl-seo summary::-webkit-details-marker { display: none; }
+  .gl-seo summary::before { content: "\25B8"; color: #00a884; font-size: 1.1rem; transition: transform .15s; }
+  .gl-seo details[open] > summary::before { transform: rotate(90deg); }
+  .gl-seo summary:hover { color: #00a884; }
+  .gl-seo summary h2 { display: inline; margin: 0; font-size: 1.05rem; font-weight: 700; color: inherit; }
+  .gl-seo ul { margin-top: .6rem; }
   #about-categories-wrap { display: none; }
   html.group-view #about-categories-wrap { display: block; }
   html.group-view #about-gruppenlink { margin-top: 12px !important; }
@@ -586,10 +600,10 @@
 
 <!-- 1. AUTHENTIC GROUPCHAT HEADER & TOP NAVIGATION -->
 <header class="w-full bg-[#0d5c46] text-white shadow-md sticky top-0 z-40">
-<div class="max-w-[1240px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+<div class="max-w-[1240px] mx-auto px-3 sm:px-6 h-[72px] sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
 <!-- Logo -->
 <a class="flex items-center gap-2 text-white font-bold text-xl sm:text-2xl tracking-tight shrink-0 font-display" href="/" id="main-logo-link">
-<img alt="GruppenLink" class="w-11 h-11 shrink-0 object-contain" src="/logo_groupchat.png"/>
+<img alt="GruppenLink" class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 object-contain" src="/logo_groupchat.png"/>
 <span class="max-[380px]:hidden">GruppenLink</span>
 </a>
 <!-- Right Action Buttons -->
@@ -788,6 +802,10 @@
             <option value="Freundschaft">Freundschaft</option>
             <option value="Finanzen">Finanzen</option>
             <option value="Anime &amp; Manga">Anime &amp; Manga</option>
+            <option value="Dating &amp; Singles">Dating &amp; Singles</option>
+            <option value="LGBTQ">LGBTQ</option>
+            <option value="Memes &amp; Humor">Memes &amp; Humor</option>
+            <option value="Community">Community</option>
             <option value="Allgemein">Allgemein</option>
           </select>
           <span class="absolute right-2.5 pointer-events-none text-slate-400 material-symbols-outlined text-[18px] notranslate" translate="no">expand_more</span>
@@ -1008,7 +1026,7 @@
 </div>
 </div>
 <!-- Categories Scroll Row -->
-<div class="flex items-start justify-start sm:justify-center gap-4 sm:gap-7 overflow-x-auto custom-scroll pb-2 pt-1 px-1 text-center" id="category-bar-row">
+<div class="gl-cat-row flex items-start justify-start gap-4 sm:gap-7 overflow-x-auto custom-scroll pb-2 pt-1 px-1 text-center" id="category-bar-row">
 <!-- Allgemein -->
 <a class="category-filter-btn group flex flex-col items-center gap-1.5 sm:gap-2 shrink-0 w-16 sm:w-16" href="#" data-category="Allgemein">
 <div class="cat-circle w-12 h-12 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 sm:border-2 border-slate-200 group-hover:border-emerald-500 transition-all shadow-xs bg-slate-100 flex items-center justify-center">
@@ -1093,6 +1111,34 @@
 </div>
 <span class="cat-label text-[11px] sm:text-sm font-medium text-slate-600 group-hover:text-emerald-700 leading-tight">Anime &amp; Manga</span>
 </a>
+<!-- Dating & Singles -->
+<a class="category-filter-btn group flex flex-col items-center gap-1.5 sm:gap-2 shrink-0 w-16 sm:w-16" href="#" data-category="Dating &amp; Singles">
+<div class="cat-circle w-12 h-12 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 sm:border-2 border-slate-200 group-hover:border-emerald-500 transition-all shadow-xs bg-pink-500 text-white flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px] sm:text-[26px] notranslate" translate="no" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</div>
+<span class="cat-label text-[11px] sm:text-sm font-medium text-slate-600 group-hover:text-emerald-700 leading-tight">Dating &amp; Singles</span>
+</a>
+<!-- LGBTQ -->
+<a class="category-filter-btn group flex flex-col items-center gap-1.5 sm:gap-2 shrink-0 w-16 sm:w-16" href="#" data-category="LGBTQ">
+<div class="cat-circle w-12 h-12 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 sm:border-2 border-slate-200 group-hover:border-emerald-500 transition-all shadow-xs bg-gradient-to-br from-red-500 via-yellow-400 to-blue-500 text-white flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px] sm:text-[26px] notranslate" translate="no" style="font-variation-settings: 'FILL' 1;">diversity_1</span>
+</div>
+<span class="cat-label text-[11px] sm:text-sm font-medium text-slate-600 group-hover:text-emerald-700 leading-tight">LGBTQ</span>
+</a>
+<!-- Memes & Humor -->
+<a class="category-filter-btn group flex flex-col items-center gap-1.5 sm:gap-2 shrink-0 w-16 sm:w-16" href="#" data-category="Memes &amp; Humor">
+<div class="cat-circle w-12 h-12 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 sm:border-2 border-slate-200 group-hover:border-emerald-500 transition-all shadow-xs bg-yellow-400 text-white flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px] sm:text-[26px] notranslate" translate="no" style="font-variation-settings: 'FILL' 1;">sentiment_very_satisfied</span>
+</div>
+<span class="cat-label text-[11px] sm:text-sm font-medium text-slate-600 group-hover:text-emerald-700 leading-tight">Memes &amp; Humor</span>
+</a>
+<!-- Community -->
+<a class="category-filter-btn group flex flex-col items-center gap-1.5 sm:gap-2 shrink-0 w-16 sm:w-16" href="#" data-category="Community">
+<div class="cat-circle w-12 h-12 sm:w-16 sm:h-16 rounded-full overflow-hidden border-2 sm:border-2 border-slate-200 group-hover:border-emerald-500 transition-all shadow-xs bg-sky-500 text-white flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px] sm:text-[26px] notranslate" translate="no" style="font-variation-settings: 'FILL' 1;">diversity_3</span>
+</div>
+<span class="cat-label text-[11px] sm:text-sm font-medium text-slate-600 group-hover:text-emerald-700 leading-tight">Community</span>
+</a>
 </div>
 </div>
 <!-- 3. DIRECTORY SUBHEADER -->
@@ -1173,6 +1219,7 @@
 <span class="material-symbols-outlined text-[16px] notranslate" translate="no">open_in_new</span>
 </a>
 </div>
+<!--GL-SEO-START--><section class="gl-seo" style="width:100%;box-sizing:border-box;margin:0;padding:.25rem 0;font:14px/1.7 system-ui,sans-serif"><details><summary><h2>Rote Versuchung +18 – WhatsApp-Gruppe (Adult)</h2></summary><p>Willkommen bei Rote Versuchung +18! ❤️🔥 Sinnliche Stimmung, lockere Gespräche und geheime Momente exklusiv für Erwachsene ab 18 Jahren. Ein diskreter Raum für offene Chats, flirty Vibes und entspannte Unterhaltung. Regeln: • Nur für Mitglieder ab 18 Jahren (Ü18). • Respektvoller und diskreter Umgang – was hier geteilt wird, bleibt hier. • Kein Spam, kein Drama und keine unerlaubte Werbung.</p><p>#RoteVersuchung #Ab18 #Ü18 #Versuchung #FlirtChat #Erwachsene #WhatsAppGruppe #Diskret #Nachtleben #Community</p><p>Kategorie: <a href="/adult/">Adult</a></p><ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem"><li><a href="/adult/">Adult WhatsApp-Gruppen</a></li><li><a href="/group/join/german-gruppe-2025-17wAuhTX8lfAu4CXI5M6/">German gruppe 2025🔥</a></li><li><a href="/group/join/geheimer-club-18-1PHzVMAoLzyFHPfB3rm1/">Geheimer Club +18</a></li><li><a href="/group/join/nur-german-2v6pRopUd0dwnPHDmnS3/">Nur German🇩🇪🔥</a></li><li><a href="/group/join/gruppengeil-3fDP6RXnWkwcJAAX8TEt/">GRUPPENGEIL🇩🇪🇦🇹🇨🇭</a></li><li><a href="/group/join/institut-fur-kapitalerhalt-7jPg3QSOxuQfDASHglUt/">📈 Institut für Kapitalerhalt</a></li><li><a href="/group/join/signal-gruppe-7tYB6bkTTKEOXCb9lVSd/">Signal Gruppe 🇩🇪🥵🔥</a></li><li><a href="/group/join/girls-de-AYyHcae4R9ZKzU2L2qzm/">GIRLS DE🇩🇪</a></li><li><a href="/group/join/chat-german-CRGDHS6b9NrH5C1N8uJY/">Chat german🇩🇪🔥💦</a></li></ul></details></section><!--GL-SEO-END-->
 </main>
 <!-- INTERACTIVE MODAL 1: JOIN & VOTE GROUP (TRIGGERED BY CLICKING ANY GROUP CARD) -->
 <div class="fixed inset-0 z-[90] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto" id="join-modal">
@@ -1410,10 +1457,10 @@
 <div class="header-menu-backdrop fixed inset-0 bg-slate-900/30 backdrop-blur-[2px] opacity-0 pointer-events-none z-30 sm:hidden" id="profile-menu-backdrop" onclick="closeAllHeaderMenus()"></div>
 <!-- Eigener Seiten-Header (identisch zum Haupt-Header) -->
 <header class="w-full bg-[#0d5c46] text-white shadow-md sticky top-0 z-40">
-<div class="max-w-[1240px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-3">
+<div class="max-w-[1240px] mx-auto px-3 sm:px-6 h-[72px] sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
 <!-- Logo -->
 <a class="flex items-center gap-2 text-white font-bold text-xl sm:text-2xl tracking-tight shrink-0 font-display cursor-pointer" id="profile-header-logo" title="Zur Startseite">
-<img alt="GruppenLink" class="w-11 h-11 shrink-0 object-contain" src="/logo_groupchat.png"/>
+<img alt="GruppenLink" class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 object-contain" src="/logo_groupchat.png"/>
 <span class="max-[380px]:hidden">GruppenLink</span>
 </a>
 <!-- Search Input in Header (versteckt auf Mobile, ersetzt durch Such-Icon) -->
@@ -2470,6 +2517,10 @@ Gruppen verwalten
             <option value="Freundschaft">Freundschaft</option>
             <option value="Finanzen">Finanzen</option>
             <option value="Anime &amp; Manga">Anime &amp; Manga</option>
+            <option value="Dating &amp; Singles">Dating &amp; Singles</option>
+            <option value="LGBTQ">LGBTQ</option>
+            <option value="Memes &amp; Humor">Memes &amp; Humor</option>
+            <option value="Community">Community</option>
             <option value="Allgemein">Allgemein</option>
           </select>
         </div>
@@ -7961,7 +8012,7 @@ Gruppen verwalten
     })();
   </script>
   <!-- ===================== FIN PWA ===================== -->
-<!--GL-SEO-START--><section style="max-width:72rem;margin:2rem auto;padding:1rem;font:14px/1.7 system-ui,sans-serif"><h2 style="font-size:1.1rem;font-weight:700">Rote Versuchung +18 – WhatsApp-Gruppe (Adult)</h2><p>Willkommen bei Rote Versuchung +18! ❤️🔥 Sinnliche Stimmung, lockere Gespräche und geheime Momente exklusiv für Erwachsene ab 18 Jahren. Ein diskreter Raum für offene Chats, flirty Vibes und entspannte Unterhaltung. Regeln: • Nur für Mitglieder ab 18 Jahren (Ü18). • Respektvoller und diskreter Umgang – was hier geteilt wird, bleibt hier. • Kein Spam, kein Drama und keine unerlaubte Werbung.</p><p>#RoteVersuchung #Ab18 #Ü18 #Versuchung #FlirtChat #Erwachsene #WhatsAppGruppe #Diskret #Nachtleben #Community</p><p>Kategorie: <a href="/adult/">Adult</a></p><ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem"><li><a href="/adult/">Adult WhatsApp-Gruppen</a></li><li><a href="/group/join/german-gruppe-2025-17wAuhTX8lfAu4CXI5M6/">German gruppe 2025🔥</a></li><li><a href="/group/join/geheimer-club-18-1PHzVMAoLzyFHPfB3rm1/">Geheimer Club +18</a></li><li><a href="/group/join/nur-german-2v6pRopUd0dwnPHDmnS3/">Nur German🇩🇪🔥</a></li><li><a href="/group/join/gruppengeil-3fDP6RXnWkwcJAAX8TEt/">GRUPPENGEIL🇩🇪🇦🇹🇨🇭</a></li><li><a href="/group/join/institut-fur-kapitalerhalt-7jPg3QSOxuQfDASHglUt/">📈 Institut für Kapitalerhalt</a></li><li><a href="/group/join/signal-gruppe-7tYB6bkTTKEOXCb9lVSd/">Signal Gruppe 🇩🇪🥵🔥</a></li><li><a href="/group/join/girls-de-AYyHcae4R9ZKzU2L2qzm/">GIRLS DE🇩🇪</a></li><li><a href="/group/join/chat-german-CRGDHS6b9NrH5C1N8uJY/">Chat german🇩🇪🔥💦</a></li></ul></section><!--GL-SEO-END-->
+
 
 <script>
   // Adresse <-> Fenster der Rechtsseiten (/datenschutz/, /kontakt/ ...)
