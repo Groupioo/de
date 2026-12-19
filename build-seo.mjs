@@ -15,7 +15,7 @@ import { dirname } from 'node:path';
 const SITE = 'https://gruppenlink.de';
 const PROJECT = 'groupio-58815';
 const API_KEY = 'AIzaSyBp6Irj2Bvrdph0KuGpgf2AEXdR0LL6tXE';
-const CATEGORIES = ['Allgemein', 'Gaming', 'Fan Gruppen', 'Flohmarkt', 'Musik', 'Selbsthilfe', 'Serien & Filme', 'Freundschaft', 'Adult', 'Finanzen', 'Anime & Manga'];
+const CATEGORIES = ['Allgemein', 'Gaming', 'Fan Gruppen', 'Flohmarkt', 'Musik', 'Selbsthilfe', 'Serien & Filme', 'Freundschaft', 'Adult', 'Finanzen', 'Anime & Manga', 'Dating & Singles', 'LGBTQ', 'Memes & Humor', 'Community'];
 const ADULT = ['Adult'];
 const INDEX_ADULT = true; // true: Adult se indexa y entra al sitemap. Pon false para noindex + fuera del sitemap.
 const NOINDEX = '<meta name="robots" content="noindex, follow">';
@@ -58,7 +58,10 @@ async function loadGroups() {
 
 // ---------- Plantillas ----------
 // Bloque VISIBLE (antes estaba oculto con display:none, lo que Google ignora o penaliza como "hidden links")
-const block = (h2, links, extra = '') => `<!--GL-SEO-START--><section style="max-width:72rem;margin:2rem auto;padding:1rem;font:14px/1.7 system-ui,sans-serif"><h2 style="font-size:1.1rem;font-weight:700">${esc(h2)}</h2>${extra}<ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem">${links.map(([h, t]) => `<li><a href="${h}">${esc(t)}</a></li>`).join('')}</ul></section><!--GL-SEO-END-->`;
+const SEO_STYLE = 'width:100%;box-sizing:border-box;margin:0;padding:.25rem 0;font:14px/1.7 system-ui,sans-serif';
+const SEO_UL = 'list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem';
+const wrapBlock = (h2, inner) => `<!--GL-SEO-START--><section class="gl-seo" style="${SEO_STYLE}"><details><summary><h2>${esc(h2)}</h2></summary>${inner}</details></section><!--GL-SEO-END-->`;
+const block = (h2, links, extra = '') => wrapBlock(h2, `${extra}<ul style="${SEO_UL}">${links.map(([h, t]) => `<li><a href="${h}">${esc(t)}</a></li>`).join('')}</ul>`);
 const catLinks = CATEGORIES.map(c => ['/' + catSlug(c) + '/', c + ' WhatsApp-Gruppen']);
 
 function groupPage(g, same) {
@@ -134,9 +137,9 @@ const inject = (html, b) => html.replace(/<!--GL-SEO-START-->[\s\S]*?<!--GL-SEO-
 const write = (p, c) => { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, c); };
 const byCat = c => groups.filter(g => (g.category || 'Allgemein') === c);
 
-// Startseite: bloque con categorías + últimas gruppen (sin Adult)
-const latest = groups.filter(g => !ADULT.includes(g.category)).sort((a, b) => String(b.approvedAt || b.submittedAt || '').localeCompare(String(a.approvedAt || a.submittedAt || ''))).slice(0, 60);
-write('index.html', inject(tpl, block('Kategorien & neueste WhatsApp-Gruppen', [...catLinks, ...latest.map(g => [gPath(g), title(g)])])));
+// Startseite: solo grupos, de nuevos a antiguos (sin Adult, sin enlaces de categorías)
+const latest = groups.filter(g => !ADULT.includes(g.category)).sort((a, b) => String(b.approvedAt || b.submittedAt || '').localeCompare(String(a.approvedAt || a.submittedAt || ''))).slice(0, 200);
+write('index.html', inject(tpl, block('Neueste WhatsApp-Gruppen', latest.map(g => [gPath(g), title(g)]))));
 
 // Categorías
 const PAGE_SIZE = 12; // igual que PAGE_SIZE en index.html
