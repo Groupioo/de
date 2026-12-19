@@ -18,6 +18,7 @@ const API_KEY = 'AIzaSyBp6Irj2Bvrdph0KuGpgf2AEXdR0LL6tXE';
 const CATEGORIES = ['Allgemein', 'Gaming', 'Fan Gruppen', 'Flohmarkt', 'Musik', 'Selbsthilfe', 'Serien & Filme', 'Freundschaft', 'Adult', 'Finanzen', 'Anime & Manga', 'Dating & Singles', 'LGBTQ', 'Memes & Humor', 'Community'];
 const ADULT = ['Adult'];
 const INDEX_ADULT = true; // true: Adult se indexa y entra al sitemap. Pon false para noindex + fuera del sitemap.
+const HOME_SHOW_ADULT = true; // true: la portada también lista los grupos Adult (solo si INDEX_ADULT es true). Pon false para ocultarlos de la portada.
 const NOINDEX = '<meta name="robots" content="noindex, follow">';
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -137,8 +138,8 @@ const inject = (html, b) => html.replace(/<!--GL-SEO-START-->[\s\S]*?<!--GL-SEO-
 const write = (p, c) => { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, c); };
 const byCat = c => groups.filter(g => (g.category || 'Allgemein') === c);
 
-// Startseite: solo grupos, de nuevos a antiguos (sin Adult, sin enlaces de categorías)
-const latest = groups.filter(g => !ADULT.includes(g.category)).sort((a, b) => String(b.approvedAt || b.submittedAt || '').localeCompare(String(a.approvedAt || a.submittedAt || ''))).slice(0, 200);
+// Startseite: todos los grupos, de nuevos a antiguos (sin enlaces de categorías)
+const latest = groups.filter(g => (INDEX_ADULT && HOME_SHOW_ADULT) || !ADULT.includes(g.category)).sort((a, b) => String(b.approvedAt || b.submittedAt || '').localeCompare(String(a.approvedAt || a.submittedAt || ''))).slice(0, 1000);
 write('index.html', inject(tpl, block('Neueste WhatsApp-Gruppen', latest.map(g => [gPath(g), title(g)]))));
 
 // Categorías
