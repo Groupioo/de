@@ -1217,7 +1217,7 @@
 <span class="material-symbols-outlined text-[16px] notranslate" translate="no">open_in_new</span>
 </a>
 </div>
-<!--GL-SEO-START--><section class="gl-seo" style="width:100%;box-sizing:border-box;margin:0;padding:.25rem 0;font:14px/1.7 system-ui,sans-serif"><details><summary><h2>Hartzundnichtherzlichbeiarmesdeutschland – WhatsApp-Gruppe (Allgemein)</h2></summary><p>Kommt alle rein wir suchen euchh</p><p>Kategorie: <a href="/allgemein/">Allgemein</a></p><ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem"><li><a href="/allgemein/">Allgemein WhatsApp-Gruppen</a></li><li><a href="/group/join/gastarbeiter-werbegruppe-1DQMlKKhRArtB61DcVaT/">Gastarbeiter Werbegruppe</a></li><li><a href="/group/join/berlin-netzwerk-jobs-wohnungen-angebote-werbung-3dQV9XjSiwemfkzOOEP7/">Berlin Netzwerk – Jobs, Wohnungen, Angebote, Werbung</a></li><li><a href="/group/join/gruppe-ENYKKXcY33o3B2tYyjfN/">❀ 𝟚𝟜/𝟟 𝕊𝕠𝕔𝕚𝕒𝕝𝕄𝕖𝕕𝕚𝕒-𝕎𝕖𝕣𝕓𝕦𝕟𝕘 ❀</a></li><li><a href="/group/join/gruppe-EjWLdAG7I4dZEh0JkLIK/">𝐇𝐢𝐠𝐡𝐭𝐨𝐥𝐨𝐠𝐲⁴²⁰☯︎💚</a></li><li><a href="/group/join/freunde-gruppe-K3Z8pP1pF7NmH7Rd6K5t/">Freunde Gruppe. 👍🏻🙂</a></li><li><a href="/group/join/gruppen-und-kanale-KKU9qISSlFyn0BPowFBu/">Gruppen und Kanäle</a></li><li><a href="/group/join/gruppe-MiAPTgKfC6ijfvIGDb4F/">➠🅂🄷🄸🄱🅄🅈🄰⭑.ᐟ</a></li><li><a href="/group/join/die-verruckten-SBZFoff67nMJDPbRyEek/">Die Verrückten🤪</a></li></ul></details></section><!--GL-SEO-END-->
+<!--GL-SEO-START--><section class="gl-seo" style="width:100%;box-sizing:border-box;margin:0;padding:.25rem 0;font:14px/1.7 system-ui,sans-serif"><details><summary><h2>Hartzundnichtherzlichbeiarmesdeutschland – WhatsApp-Gruppe (Allgemein)</h2></summary><p>Kommt alle rein wir suchen euchh</p><p>Kategorie: <a href="/allgemein/">Allgemein</a></p><ul style="list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem"><li><a href="/allgemein/">Allgemein WhatsApp-Gruppen</a></li><li><a href="/group/join/gastarbeiter-werbegruppe-1DQMlKKhRArtB61DcVaT/">Gastarbeiter Werbegruppe</a></li><li><a href="/group/join/berlin-netzwerk-jobs-wohnungen-angebote-werbung-3dQV9XjSiwemfkzOOEP7/">Berlin Netzwerk – Jobs, Wohnungen, Angebote, Werbung</a></li><li><a href="/group/join/deutschland-weitefreundes-gruppe-6HhHMIDQLzRPqYWY7Q2R/">Deutschland Weite/Freundes Gruppe</a></li><li><a href="/group/join/gruppe-ENYKKXcY33o3B2tYyjfN/">❀ 𝟚𝟜/𝟟 𝕊𝕠𝕔𝕚𝕒𝕝𝕄𝕖𝕕𝕚𝕒-𝕎𝕖𝕣𝕓𝕦𝕟𝕘 ❀</a></li><li><a href="/group/join/gruppe-EjWLdAG7I4dZEh0JkLIK/">𝐇𝐢𝐠𝐡𝐭𝐨𝐥𝐨𝐠𝐲⁴²⁰☯︎💚</a></li><li><a href="/group/join/freunde-gruppe-K3Z8pP1pF7NmH7Rd6K5t/">Freunde Gruppe. 👍🏻🙂</a></li><li><a href="/group/join/gruppen-und-kanale-KKU9qISSlFyn0BPowFBu/">Gruppen und Kanäle</a></li><li><a href="/group/join/gruppe-MiAPTgKfC6ijfvIGDb4F/">➠🅂🄷🄸🄱🅄🅈🄰⭑.ᐟ</a></li></ul></details></section><!--GL-SEO-END-->
 </main>
 <!-- INTERACTIVE MODAL 1: JOIN & VOTE GROUP (TRIGGERED BY CLICKING ANY GROUP CARD) -->
 <div class="fixed inset-0 z-[90] bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto" id="join-modal">
@@ -7643,6 +7643,39 @@ Gruppen verwalten
       });
     })();
 
+    // "Neueste WhatsApp-Gruppen" (Startseite): wird mit den live aus Firestore geladenen Gruppen neu gefüllt,
+    // damit frisch freigegebene Gruppen sofort erscheinen (das statische HTML baut der Workflow nur alle paar Stunden neu).
+    window.glRenderHomeSeoList = function(items) {
+      try {
+        const sec = document.querySelector('.gl-seo[data-live="home"]');
+        if (!sec || !items || !items.length) return;
+        const ul = sec.querySelector('ul');
+        if (!ul) return;
+        const showAdult = sec.getAttribute('data-adult') === '1';
+        const ms = function(v) {
+          if (!v) return 0;
+          if (typeof v.toMillis === 'function') return v.toMillis();
+          if (typeof v.seconds === 'number') return v.seconds * 1000;
+          const t = Date.parse(v);
+          return isNaN(t) ? 0 : t;
+        };
+        const list = items
+          .filter(function(g) { return showAdult || g.category !== 'Adult'; })
+          .sort(function(a, b) { return (ms(b.approvedAt) || ms(b.submittedAt)) - (ms(a.approvedAt) || ms(a.submittedAt)); })
+          .slice(0, 1000);
+        const frag = document.createDocumentFragment();
+        list.forEach(function(g) {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = window.glGroupUrl(g).replace('https://gruppenlink.de', '');
+          a.textContent = g.name || (g.tags ? g.tags.split(' ')[0] : (g.category || 'WhatsApp Gruppe'));
+          li.appendChild(a);
+          frag.appendChild(li);
+        });
+        ul.replaceChildren(frag);
+      } catch (e) { /* die statische Liste bleibt bestehen */ }
+    };
+
     window.reloadApprovedGroups = async function() {
       const loadingState = document.getElementById('groups-loading-state');
       try {
@@ -7653,6 +7686,7 @@ Gruppen verwalten
         // Sie erscheinen wieder, sobald der Ersteller den Link erneuert hat (Profil → Link wiederherstellen).
         const visibleItems = items.filter(g => g.linkExpired !== true);
         allApprovedGroups = visibleItems;
+        if (window.glRenderHomeSeoList) window.glRenderHomeSeoList(visibleItems);
         await loadSubmitterPhotos(visibleItems);
       } catch (err) {
         console.error('Fehler beim Laden der Gruppen:', err);

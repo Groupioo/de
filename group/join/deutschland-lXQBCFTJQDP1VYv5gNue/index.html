@@ -7645,6 +7645,39 @@ Gruppen verwalten
       });
     })();
 
+    // "Neueste WhatsApp-Gruppen" (Startseite): wird mit den live aus Firestore geladenen Gruppen neu gefüllt,
+    // damit frisch freigegebene Gruppen sofort erscheinen (das statische HTML baut der Workflow nur alle paar Stunden neu).
+    window.glRenderHomeSeoList = function(items) {
+      try {
+        const sec = document.querySelector('.gl-seo[data-live="home"]');
+        if (!sec || !items || !items.length) return;
+        const ul = sec.querySelector('ul');
+        if (!ul) return;
+        const showAdult = sec.getAttribute('data-adult') === '1';
+        const ms = function(v) {
+          if (!v) return 0;
+          if (typeof v.toMillis === 'function') return v.toMillis();
+          if (typeof v.seconds === 'number') return v.seconds * 1000;
+          const t = Date.parse(v);
+          return isNaN(t) ? 0 : t;
+        };
+        const list = items
+          .filter(function(g) { return showAdult || g.category !== 'Adult'; })
+          .sort(function(a, b) { return (ms(b.approvedAt) || ms(b.submittedAt)) - (ms(a.approvedAt) || ms(a.submittedAt)); })
+          .slice(0, 1000);
+        const frag = document.createDocumentFragment();
+        list.forEach(function(g) {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = window.glGroupUrl(g).replace('https://gruppenlink.de', '');
+          a.textContent = g.name || (g.tags ? g.tags.split(' ')[0] : (g.category || 'WhatsApp Gruppe'));
+          li.appendChild(a);
+          frag.appendChild(li);
+        });
+        ul.replaceChildren(frag);
+      } catch (e) { /* die statische Liste bleibt bestehen */ }
+    };
+
     window.reloadApprovedGroups = async function() {
       const loadingState = document.getElementById('groups-loading-state');
       try {
@@ -7655,6 +7688,7 @@ Gruppen verwalten
         // Sie erscheinen wieder, sobald der Ersteller den Link erneuert hat (Profil → Link wiederherstellen).
         const visibleItems = items.filter(g => g.linkExpired !== true);
         allApprovedGroups = visibleItems;
+        if (window.glRenderHomeSeoList) window.glRenderHomeSeoList(visibleItems);
         await loadSubmitterPhotos(visibleItems);
       } catch (err) {
         console.error('Fehler beim Laden der Gruppen:', err);
