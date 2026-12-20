@@ -6805,7 +6805,7 @@ Gruppen verwalten
     }
 
     // ---------- STARTSEITE: ein Abschnitt pro Kategorie (8 Gruppen + "Alle anzeigen") ----------
-    const HOME_CAT_ICON = { 'Adult': '🔞', 'Dating & Singles': '❤️', 'Freundschaft': '🫶', 'Allgemein': '🌐', 'Gaming': '🎮', 'Fan Gruppen': '⭐', 'Flohmarkt': '🛍️', 'Musik': '🎵', 'Selbsthilfe': '🤲', 'Serien & Filme': '🎬', 'Chatrooms': '💬', 'Finanzen': '💰', 'Anime & Manga': '🎌', 'LGBTQ': '🏳️‍🌈', 'Memes & Humor': '😂', 'Community': '👥' };
+    const HOME_CAT_ICON = { 'Adult': '🔞', 'Dating & Singles': '❤️', 'Freundschaft': '🤝', 'Allgemein': '🌐', 'Gaming': '🎮', 'Fan Gruppen': '⭐', 'Flohmarkt': '🛍️', 'Musik': '🎵', 'Selbsthilfe': '🤲', 'Serien & Filme': '🎬', 'Chatrooms': '💬', 'Finanzen': '💰', 'Anime & Manga': '🎌', 'LGBTQ': '🏳️‍🌈', 'Memes & Humor': '😂', 'Community': '👥' };
     const HOME_CAT_ORDER = ['Adult', 'Dating & Singles', 'Freundschaft'];
     const HOME_PER_CAT = 8;
 
@@ -7385,6 +7385,7 @@ Gruppen verwalten
     };
     attachCardClickDelegation(p1);
     attachCardClickDelegation(p2);
+    { const hsBox = document.getElementById('home-sections'); if (hsBox) attachCardClickDelegation(hsBox); }
     const profileGroupsGrid = document.getElementById('profile-groups-grid');
     if (profileGroupsGrid) attachCardClickDelegation(profileGroupsGrid);
 
