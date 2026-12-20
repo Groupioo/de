@@ -404,6 +404,13 @@
   .gl-seo[data-live="home"] li { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .gl-seo[data-live="home"] li a { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   @media (max-width: 640px) { .gl-seo[data-live="home"] ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem 1rem !important; } }
+  /* Startseite: Abschnitte pro Kategorie */
+  #home-sections { display: flex; flex-direction: column; gap: 1.75rem; }
+  .gl-hs-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-bottom: .55rem; border-bottom: 1px solid #e2e8f0; margin-bottom: .9rem; }
+  .gl-hs-title { margin: 0; font-size: 1.35rem; font-weight: 800; display: flex; align-items: center; gap: .5rem; color: #0f3d33; font-family: inherit; }
+  .gl-hs-title.adult { color: #8b1d47; }
+  .gl-hs-more { flex-shrink: 0; font-size: .75rem; font-weight: 700; color: #0d5c46; background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: .6rem; padding: .45rem .8rem; cursor: pointer; transition: background .15s; }
+  .gl-hs-more:hover { background: #d1fae5; }
   #about-categories-wrap { display: none; }
   html.group-view #about-categories-wrap { display: block; }
   html.group-view #about-gruppenlink { margin-top: 12px !important; }
@@ -1175,6 +1182,7 @@
 </div>
 <!-- 4. GROUP CARDS (Grid 4 cols desktop, 3 cols tablet, 2 cols mobile) -->
 <!-- Wird dynamisch aus Firestore befuellt (siehe Firebase-Skript am Seitenende) -->
+<div class="hidden" id="home-sections"></div>
 <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4 transition-all duration-200" id="grid-page-1">
 <div class="col-span-2 md:col-span-3 lg:col-span-4 flex flex-col items-center justify-center gap-2 py-12 text-slate-400" id="groups-loading-state">
 <span class="w-6 h-6 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin block"></span>
@@ -6796,9 +6804,43 @@ Gruppen verwalten
       return count + ' Ergebnis' + (count === 1 ? '' : 'se') + ' für "' + currentQuery.trim() + '"';
     }
 
+    // ---------- STARTSEITE: ein Abschnitt pro Kategorie (8 Gruppen + "Alle anzeigen") ----------
+    const HOME_CAT_ICON = { 'Adult': '🔞', 'Dating & Singles': '❤️', 'Freundschaft': '🫶', 'Allgemein': '🌐', 'Gaming': '🎮', 'Fan Gruppen': '⭐', 'Flohmarkt': '🛍️', 'Musik': '🎵', 'Selbsthilfe': '🤲', 'Serien & Filme': '🎬', 'Chatrooms': '💬', 'Finanzen': '💰', 'Anime & Manga': '🎌', 'LGBTQ': '🏳️‍🌈', 'Memes & Humor': '😂', 'Community': '👥' };
+    const HOME_CAT_ORDER = ['Adult', 'Dating & Singles', 'Freundschaft'];
+    const HOME_PER_CAT = 8;
+
+    function renderHomeSections(hs) {
+      const byCat = {};
+      allApprovedGroups.forEach(function(g) { const c = g.category || 'Allgemein'; (byCat[c] = byCat[c] || []).push(g); });
+      const cats = HOME_CAT_ORDER.concat(Object.keys(byCat).filter(function(c) { return HOME_CAT_ORDER.indexOf(c) < 0; }))
+        .filter(function(c) { return byCat[c] && byCat[c].length; });
+      hs.innerHTML = cats.map(function(c) {
+        const label = c === 'Adult' ? 'Adult 18+' : c;
+        return '<section><div class="gl-hs-head"><h2 class="gl-hs-title' + (c === 'Adult' ? ' adult' : '') + '"><span>' + (HOME_CAT_ICON[c] || '') + '</span>' + escapeHtml(label) + '</h2>'
+          + '<button type="button" class="gl-hs-more" data-hs-cat="' + escapeHtml(c) + '">Alle anzeigen ›</button></div>'
+          + '<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">' + byCat[c].slice(0, HOME_PER_CAT).map(groupCardHtml).join('') + '</div></section>';
+      }).join('');
+      hs.classList.remove('hidden');
+      p1.classList.add('hidden'); p1.innerHTML = '';
+      p2.classList.add('hidden'); p2.innerHTML = '';
+      noResultsBox.classList.add('hidden');
+      paginationBar.classList.add('hidden');
+      sumTop.textContent = 'Total: ' + allApprovedGroups.length + ' Gruppen';
+      sumBottom.textContent = allApprovedGroups.length + ' WhatsApp Gruppen';
+    }
+    document.addEventListener('click', function(e) {
+      const b = e.target.closest && e.target.closest('.gl-hs-more');
+      if (b) { e.preventDefault(); applyCategory(b.getAttribute('data-hs-cat'), true); }
+    });
+
     function renderGrid(page) {
       currentPage = page;
       const filtered = hasActiveFilter();
+      const hs = document.getElementById('home-sections');
+      if (hs) {
+        if (!filtered && allApprovedGroups.length && !document.documentElement.classList.contains('group-view')) { renderHomeSections(hs); return; }
+        hs.classList.add('hidden'); hs.innerHTML = '';
+      }
       const totalPages = Math.max(1, Math.ceil(currentDisplayList.length / PAGE_SIZE));
       page = Math.min(Math.max(1, page), totalPages);
       currentPage = page;
@@ -6866,6 +6908,7 @@ Gruppen verwalten
       const query_ = normalize(currentQuery);
 
       if (currentTopVotedFilter) {
+        const hsEl = document.getElementById('home-sections'); if (hsEl) { hsEl.classList.add('hidden'); hsEl.innerHTML = ''; }
         paginationBar.classList.add('hidden');
         // allApprovedGroups ist bereits absteigend nach Stimmen sortiert (siehe reloadApprovedGroups)
         // Gruppen mit 0 Stimmen werden hier ausgeschlossen: nur Gruppen mit mehr Stimmen werden angezeigt
