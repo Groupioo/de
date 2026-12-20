@@ -399,6 +399,11 @@
   .gl-seo summary:hover { color: #00a884; }
   .gl-seo summary h2 { display: inline; margin: 0; font-size: 1.05rem; font-weight: 700; color: inherit; }
   .gl-seo ul { margin-top: .6rem; }
+  /* "Neueste WhatsApp-Gruppen": geordnet in 3 Spalten */
+  .gl-seo[data-live="home"] ul { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem 1.5rem !important; }
+  .gl-seo[data-live="home"] li { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gl-seo[data-live="home"] li a { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (max-width: 640px) { .gl-seo[data-live="home"] ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem 1rem !important; } }
   #about-categories-wrap { display: none; }
   html.group-view #about-categories-wrap { display: block; }
   html.group-view #about-gruppenlink { margin-top: 12px !important; }
