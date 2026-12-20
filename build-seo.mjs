@@ -61,8 +61,8 @@ async function loadGroups() {
 // Bloque VISIBLE (antes estaba oculto con display:none, lo que Google ignora o penaliza como "hidden links")
 const SEO_STYLE = 'width:100%;box-sizing:border-box;margin:0;padding:.25rem 0;font:14px/1.7 system-ui,sans-serif';
 const SEO_UL = 'list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.2rem';
-const wrapBlock = (h2, inner) => `<!--GL-SEO-START--><section class="gl-seo" style="${SEO_STYLE}"><details><summary><h2>${esc(h2)}</h2></summary>${inner}</details></section><!--GL-SEO-END-->`;
-const block = (h2, links, extra = '') => wrapBlock(h2, `${extra}<ul style="${SEO_UL}">${links.map(([h, t]) => `<li><a href="${h}">${esc(t)}</a></li>`).join('')}</ul>`);
+const wrapBlock = (h2, inner, attrs = '') => `<!--GL-SEO-START--><section class="gl-seo"${attrs ? ' ' + attrs : ''} style="${SEO_STYLE}"><details><summary><h2>${esc(h2)}</h2></summary>${inner}</details></section><!--GL-SEO-END-->`;
+const block = (h2, links, extra = '', attrs = '') => wrapBlock(h2, `${extra}<ul style="${SEO_UL}">${links.map(([h, t]) => `<li><a href="${h}">${esc(t)}</a></li>`).join('')}</ul>`, attrs);
 const catLinks = CATEGORIES.map(c => ['/' + catSlug(c) + '/', c + ' WhatsApp-Gruppen']);
 
 function groupPage(g, same) {
@@ -140,7 +140,7 @@ const byCat = c => groups.filter(g => (g.category || 'Allgemein') === c);
 
 // Startseite: todos los grupos, de nuevos a antiguos (sin enlaces de categorías)
 const latest = groups.filter(g => (INDEX_ADULT && HOME_SHOW_ADULT) || !ADULT.includes(g.category)).sort((a, b) => String(b.approvedAt || b.submittedAt || '').localeCompare(String(a.approvedAt || a.submittedAt || ''))).slice(0, 1000);
-write('index.html', inject(tpl, block('Neueste WhatsApp-Gruppen', latest.map(g => [gPath(g), title(g)]))));
+write('index.html', inject(tpl, block('Neueste WhatsApp-Gruppen', latest.map(g => [gPath(g), title(g)]), '', `data-live="home" data-adult="${INDEX_ADULT && HOME_SHOW_ADULT ? 1 : 0}"`)));
 
 // Categorías
 const PAGE_SIZE = 12; // igual que PAGE_SIZE en index.html
